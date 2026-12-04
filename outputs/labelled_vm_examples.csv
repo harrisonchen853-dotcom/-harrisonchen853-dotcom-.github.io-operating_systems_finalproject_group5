@@ -1,0 +1,49 @@
+vm_alias,timestamp,level,component,template
+VM688,2017-05-14 21:07:37.102,INFO,nova.compute.claims,"[instance: <UUID>] Attempting claim: memory <NUM> MB, disk <NUM> GB, vcpus <NUM> CPU"
+VM688,2017-05-14 21:07:37.103,INFO,nova.compute.claims,"[instance: <UUID>] Total memory: <NUM> MB, used: <NUM> MB"
+VM688,2017-05-14 21:07:37.103,INFO,nova.compute.claims,"[instance: <UUID>] memory limit: <NUM> MB, free: <NUM> MB"
+VM688,2017-05-14 21:07:37.104,INFO,nova.compute.claims,"[instance: <UUID>] Total disk: <NUM> GB, used: <NUM> GB"
+VM688,2017-05-14 21:07:37.105,INFO,nova.compute.claims,"[instance: <UUID>] disk limit not specified, defaulting to unlimited"
+VM688,2017-05-14 21:07:37.105,INFO,nova.compute.claims,"[instance: <UUID>] Total vcpu: <NUM> VCPU, used: <NUM> VCPU"
+VM688,2017-05-14 21:07:37.106,INFO,nova.compute.claims,"[instance: <UUID>] vcpu limit not specified, defaulting to unlimited"
+VM688,2017-05-14 21:07:37.138,INFO,nova.compute.claims,[instance: <UUID>] Claim successful
+VM688,2017-05-14 21:07:37.924,INFO,nova.virt.libvirt.driver,[instance: <UUID>] Creating image
+VM688,2017-05-14 21:08:12.571,INFO,nova.compute.manager,[instance: <UUID>] VM Started (Lifecycle Event)
+VM688,2017-05-14 21:08:12.636,INFO,nova.compute.manager,[instance: <UUID>] VM Paused (Lifecycle Event)
+VM688,2017-05-14 21:08:12.757,INFO,nova.compute.manager,[instance: <UUID>] During sync_power_state the instance has a pending task (spawning). Skip.
+VM1390,2017-05-14 21:08:40.907,INFO,nova.compute.claims,"[instance: <UUID>] Attempting claim: memory <NUM> MB, disk <NUM> GB, vcpus <NUM> CPU"
+VM1390,2017-05-14 21:08:40.908,INFO,nova.compute.claims,"[instance: <UUID>] Total memory: <NUM> MB, used: <NUM> MB"
+VM1390,2017-05-14 21:08:40.908,INFO,nova.compute.claims,"[instance: <UUID>] memory limit: <NUM> MB, free: <NUM> MB"
+VM1390,2017-05-14 21:08:40.909,INFO,nova.compute.claims,"[instance: <UUID>] Total disk: <NUM> GB, used: <NUM> GB"
+VM1390,2017-05-14 21:08:40.909,INFO,nova.compute.claims,"[instance: <UUID>] disk limit not specified, defaulting to unlimited"
+VM1390,2017-05-14 21:08:40.910,INFO,nova.compute.claims,"[instance: <UUID>] Total vcpu: <NUM> VCPU, used: <NUM> VCPU"
+VM1390,2017-05-14 21:08:40.910,INFO,nova.compute.claims,"[instance: <UUID>] vcpu limit not specified, defaulting to unlimited"
+VM1390,2017-05-14 21:08:40.950,INFO,nova.compute.claims,[instance: <UUID>] Claim successful
+VM1390,2017-05-14 21:08:41.622,INFO,nova.virt.libvirt.driver,[instance: <UUID>] Creating image
+VM1390,2017-05-14 21:09:04.066,INFO,nova.compute.manager,[instance: <UUID>] VM Started (Lifecycle Event)
+VM1390,2017-05-14 21:09:04.145,INFO,nova.compute.manager,[instance: <UUID>] VM Paused (Lifecycle Event)
+VM1390,2017-05-14 21:09:04.268,INFO,nova.compute.manager,[instance: <UUID>] During sync_power_state the instance has a pending task (spawning). Skip.
+VM1302,2017-05-14 21:42:42.319,INFO,nova.compute.claims,"[instance: <UUID>] Attempting claim: memory <NUM> MB, disk <NUM> GB, vcpus <NUM> CPU"
+VM1302,2017-05-14 21:42:42.320,INFO,nova.compute.claims,"[instance: <UUID>] Total memory: <NUM> MB, used: <NUM> MB"
+VM1302,2017-05-14 21:42:42.321,INFO,nova.compute.claims,"[instance: <UUID>] memory limit: <NUM> MB, free: <NUM> MB"
+VM1302,2017-05-14 21:42:42.322,INFO,nova.compute.claims,"[instance: <UUID>] Total disk: <NUM> GB, used: <NUM> GB"
+VM1302,2017-05-14 21:42:42.324,INFO,nova.compute.claims,"[instance: <UUID>] disk limit not specified, defaulting to unlimited"
+VM1302,2017-05-14 21:42:42.324,INFO,nova.compute.claims,"[instance: <UUID>] Total vcpu: <NUM> VCPU, used: <NUM> VCPU"
+VM1302,2017-05-14 21:42:42.325,INFO,nova.compute.claims,"[instance: <UUID>] vcpu limit not specified, defaulting to unlimited"
+VM1302,2017-05-14 21:42:42.360,INFO,nova.compute.claims,[instance: <UUID>] Claim successful
+VM1302,2017-05-14 21:42:43.044,INFO,nova.virt.libvirt.driver,[instance: <UUID>] Creating image
+VM1302,2017-05-14 21:43:27.498,INFO,nova.compute.manager,[instance: <UUID>] VM Started (Lifecycle Event)
+VM1302,2017-05-14 21:43:27.561,INFO,nova.compute.manager,[instance: <UUID>] VM Paused (Lifecycle Event)
+VM1302,2017-05-14 21:43:27.679,INFO,nova.compute.manager,[instance: <UUID>] During sync_power_state the instance has a pending task (spawning). Skip.
+VM189,2017-05-14 21:46:48.622,INFO,nova.compute.claims,"[instance: <UUID>] Attempting claim: memory <NUM> MB, disk <NUM> GB, vcpus <NUM> CPU"
+VM189,2017-05-14 21:46:48.624,INFO,nova.compute.claims,"[instance: <UUID>] Total memory: <NUM> MB, used: <NUM> MB"
+VM189,2017-05-14 21:46:48.624,INFO,nova.compute.claims,"[instance: <UUID>] memory limit: <NUM> MB, free: <NUM> MB"
+VM189,2017-05-14 21:46:48.625,INFO,nova.compute.claims,"[instance: <UUID>] Total disk: <NUM> GB, used: <NUM> GB"
+VM189,2017-05-14 21:46:48.625,INFO,nova.compute.claims,"[instance: <UUID>] disk limit not specified, defaulting to unlimited"
+VM189,2017-05-14 21:46:48.626,INFO,nova.compute.claims,"[instance: <UUID>] Total vcpu: <NUM> VCPU, used: <NUM> VCPU"
+VM189,2017-05-14 21:46:48.626,INFO,nova.compute.claims,"[instance: <UUID>] vcpu limit not specified, defaulting to unlimited"
+VM189,2017-05-14 21:46:48.659,INFO,nova.compute.claims,[instance: <UUID>] Claim successful
+VM189,2017-05-14 21:46:49.328,INFO,nova.virt.libvirt.driver,[instance: <UUID>] Creating image
+VM189,2017-05-14 21:47:14.545,INFO,nova.compute.manager,[instance: <UUID>] VM Started (Lifecycle Event)
+VM189,2017-05-14 21:47:14.603,INFO,nova.compute.manager,[instance: <UUID>] VM Paused (Lifecycle Event)
+VM189,2017-05-14 21:47:14.721,INFO,nova.compute.manager,[instance: <UUID>] During sync_power_state the instance has a pending task (spawning). Skip.

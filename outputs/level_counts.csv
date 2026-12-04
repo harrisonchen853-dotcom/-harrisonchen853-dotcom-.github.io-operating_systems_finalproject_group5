@@ -1,0 +1,4 @@
+file,CRITICAL,ERROR,INFO,WARNING
+openstack_normal1.log,1,25,51431,855
+openstack_normal2.log,1,169,134916,1988
+openstack_abnormal.log,0,0,18159,275

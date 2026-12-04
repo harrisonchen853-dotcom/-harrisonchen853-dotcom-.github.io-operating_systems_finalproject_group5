@@ -1,0 +1,176 @@
+<!doctype html><meta charset="utf-8"><title>OpenStack Analysis</title><style>body{max-width:1100px;margin:40px auto;font:16px/1.7 sans-serif;padding:20px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px}img{max-width:100%}figure{margin:30px 0}</style>
+<h1>OpenStack 系統日誌分析：可重現分析初稿</h1>
+<p>資料來源：Loghub OpenStack 完整壓縮檔。研究問題：①正常與異常情境的服務、事件組成有何差別？②依正常資料制定的活動量與稀有事件規則，能否找出可疑時段與被注入異常的 VM？</p>
+<p>方法：normal1 為基準；normal2 為另一正常情境對照；abnormal 為異常情境。未以異常標籤挑選門檻。分析屬探索性比較，非已驗證的泛化故障偵測器。</p>
+<h2>資料與處理</h2><p>直接讀取 tar.gz，不需解壓到磁碟。以正規表示式解析時間、PID、等級、服務與訊息；保留空白訊息及未解析行。按檔案和時間排序，時間沒有來源時區資訊，因此保留原始當地時間。各檔分開分析，不把觀察空檔補成零。訊息模板移除請求脈絡，並泛化 UUID、IP、路徑、長雜湊與數值。此方法也會合併狀態碼等有意義數值，屬已知限制；原始訊息仍留在記憶體供追查。</p>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>records</th>
+      <th>start</th>
+      <th>end</th>
+      <th>empty_messages</th>
+      <th>templates</th>
+      <th>explicit_vms</th>
+      <th>duration_minutes</th>
+      <th>events_per_minute</th>
+    </tr>
+    <tr>
+      <th>file</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>openstack_abnormal.log</th>
+      <td>18434</td>
+      <td>2017-05-14 19:39:01.445</td>
+      <td>2017-05-14 21:56:25.531</td>
+      <td>0</td>
+      <td>46</td>
+      <td>198</td>
+      <td>137.401433</td>
+      <td>134.161628</td>
+    </tr>
+    <tr>
+      <th>openstack_normal1.log</th>
+      <td>52312</td>
+      <td>2017-05-16 00:00:00.008</td>
+      <td>2017-05-16 06:25:02.870</td>
+      <td>1</td>
+      <td>74</td>
+      <td>557</td>
+      <td>385.047700</td>
+      <td>135.858492</td>
+    </tr>
+    <tr>
+      <th>openstack_normal2.log</th>
+      <td>137074</td>
+      <td>2017-05-16 15:15:54.960</td>
+      <td>2017-05-17 12:02:35.320</td>
+      <td>7</td>
+      <td>75</td>
+      <td>1315</td>
+      <td>1246.672667</td>
+      <td>109.951877</td>
+    </tr>
+  </tbody>
+</table>
+<h2>等級統計</h2>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>level</th>
+      <th>CRITICAL</th>
+      <th>ERROR</th>
+      <th>INFO</th>
+      <th>WARNING</th>
+    </tr>
+    <tr>
+      <th>file</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>openstack_normal1.log</th>
+      <td>1</td>
+      <td>25</td>
+      <td>51431</td>
+      <td>855</td>
+    </tr>
+    <tr>
+      <th>openstack_normal2.log</th>
+      <td>1</td>
+      <td>169</td>
+      <td>134916</td>
+      <td>1988</td>
+    </tr>
+    <tr>
+      <th>openstack_abnormal.log</th>
+      <td>0</td>
+      <td>0</td>
+      <td>18159</td>
+      <td>275</td>
+    </tr>
+  </tbody>
+</table>
+<p>實際發現：正常情境共有 194 筆 ERROR，而 abnormal 沒有 ERROR。因此 ERROR 次數無法直接充當這份資料的 VM 故障標籤。訊息等級表示記錄者對事件的嚴重程度判斷，與整台 VM 的故障狀態不同。</p>
+<figure><h2>Log severity composition</h2><img src="01_levels.png" alt="Log severity composition"><figcaption>Severity is not a VM failure label. Normal scenarios also contain ERROR records.</figcaption></figure>
+<figure><h2>Service component comparison</h2><img src="02_components.png" alt="Service component comparison"><figcaption>Percentages normalize different record totals; workloads and collection periods may differ.</figcaption></figure>
+<figure><h2>Activity over relative time</h2><img src="03_activity.png" alt="Activity over relative time"><figcaption>Files are separate observation periods. Relative time does not align equivalent experiments; edge bins are partial.</figcaption></figure>
+<figure><h2>Heuristic message-template frequency</h2><img src="04_templates.png" alt="Heuristic message-template frequency"><figcaption>Variable fields are normalized with transparent regex rules. Over-merging and under-merging are possible.</figcaption></figure>
+<figure><h2>Suspected activity bursts</h2><img src="05_bursts.png" alt="Suspected activity bursts"><figcaption>Threshold uses complete normal1 bins: max(median + 3 scaled MAD, 99th percentile). Partial bins are not flagged. Bursts are not verified failures.</figcaption></figure>
+<figure><h2>Rare-message fraction over time</h2><img src="06_rare.png" alt="Rare-message fraction over time"><figcaption>Rare = at most 5 occurrences in normal1. New workloads can produce rare messages without a fault.</figcaption></figure>
+<figure><h2>VM-level exploratory evaluation</h2><img src="07_vm_confusion.png" alt="VM-level exploratory evaluation"><figcaption>Only VMs with explicit [instance: UUID] records in abnormal are evaluated. Unlisted VMs are assumed negative; low-volume VMs are retained as unflagged.</figcaption></figure>
+<h2>VM 規則與評估</h2><p>只採用明確的 [instance: UUID] 關聯；不把 request ID 或任意 UUID 當成 VM。每台至少 5 筆事件且稀有模板比例大於 max(0.10, normal1 合格 VM 的第 95 百分位) 才標記。此稀有度規則可能漏掉反覆出現常見訊息的真正故障。沒有以調高評估數字為目的改門檻。</p>
+<table border="1" class="dataframe">
+  <tbody>
+    <tr>
+      <th>TP</th>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>FP</th>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>FN</th>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>TN</th>
+      <td>194</td>
+    </tr>
+    <tr>
+      <th>precision</th>
+      <td>None</td>
+    </tr>
+    <tr>
+      <th>recall_observed</th>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>positive_labels_total</th>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>positive_labels_with_explicit_vm_records</th>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>positive_labels_eligible</th>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>baseline_rare_count_cutoff</th>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>minimum_vm_events</th>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>vm_rare_fraction_threshold</th>
+      <td>0.1</td>
+    </tr>
+    <tr>
+      <th>burst_events_per_5min_threshold</th>
+      <td>712.5</td>
+    </tr>
+  </tbody>
+</table>
+<h2>OS 解釋與限制</h2><p>①正常資料也出現 ERROR：服務錯誤處理或週期工作錯誤不等於整個系統停止，必須配合上下文與外部標籤。②服務元件與訊息頻率可用於理解服務活動和診斷線索，但紀錄量不能推導 CPU、記憶體使用率或使用者感受。③活動突增可能來自工作負載、重試或記錄政策改變，不能僅憑圖判定成因。④不同檔案的觀察期間與工作負載不同，無法作因果實驗；僅一份異常情境及四個正例，評估不確定性很大。⑤未列出的 VM 當作負例是評估假設，標籤未提供逐行故障時刻。⑥只有明確 instance 標記的事件參與 VM 評估，不能把結果外推到全部事件。⑦normal1 參與門檻設定，其自身曲線不是獨立測試。空白訊息數、未解析數與完整參數見表格及 run_metadata.json。</p>
+<h2>重現與參考資料</h2><p>見專案 README.md、analysis.py、run_analysis.py、requirements.txt 與 Notebook。圖表、彙總 CSV 可重新產生；報告未附原始日誌，VM 範例以代號及泛化模板呈現。</p><p><a href="https://github.com/logpai/loghub">Loghub repository</a>；<a href="https://github.com/logpai/loghub/tree/master/OpenStack">OpenStack dataset documentation</a>。引用：Zhu et al., Loghub, ISSRE 2023；Du et al., DeepLog, CCS 2017。來源所稱 cloud operating system 是雲端基礎設施管理平台；Nova 服務日誌並不等於 Linux 核心追蹤。</p>
+<h2>本次規則的實際成效</h2><p>TP=0、FP=0、FN=4、TN=194。沒有預測正例時 precision 未定義；不要將未定義值寫成零。此輪四台已標記 VM 均未被稀有度規則偵測，表示常見事件也可能組成異常行為，後續可研究事件順序與生命週期。這是本次規則的限制，不代表所有方法都無法偵測。</p>

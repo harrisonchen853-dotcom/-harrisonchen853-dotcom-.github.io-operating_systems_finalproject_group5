@@ -1,0 +1,196 @@
+file,template,count
+openstack_abnormal.log,"<IP> ""DELETE <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",196
+openstack_abnormal.log,"<IP> ""GET <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",6744
+openstack_abnormal.log,"<IP> ""POST <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",588
+openstack_abnormal.log,"<IP>,<IP> ""GET <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",1888
+openstack_abnormal.log,Active base files: <PATH>,766
+openstack_abnormal.log,Auditing locally available compute resources for node cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us,135
+openstack_abnormal.log,Base or swap file too young to remove: <PATH>,74
+openstack_abnormal.log,Compute_service record updated for cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us:cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us,135
+openstack_abnormal.log,Creating event network-vif-plugged:<UUID> for instance <UUID>,196
+openstack_abnormal.log,Final resource view: name=cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us phys_ram=64172MB used_ram=2560MB phys_disk=15GB used_disk=20GB total_vcpus=<NUM> used_vcpus=<NUM> pci_stats=[],106
+openstack_abnormal.log,Final resource view: name=cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us phys_ram=64172MB used_ram=512MB phys_disk=15GB used_disk=0GB total_vcpus=<NUM> used_vcpus=<NUM> pci_stats=[],29
+openstack_abnormal.log,HTTP exception thrown: No instances found for any event,196
+openstack_abnormal.log,Removable base files: <PATH>,270
+openstack_abnormal.log,Removing base or swap file: <PATH>,196
+openstack_abnormal.log,Running instance usage audit for host cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us from <NUM>-<NUM>-<NUM> <NUM>:<NUM>:<NUM> to <NUM>-<NUM>-<NUM> <NUM>:<NUM>:<NUM>. <NUM> instances.,2
+openstack_abnormal.log,Successfully synced instances from host 'cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us'.,38
+openstack_abnormal.log,The instance sync for host 'cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us' did not match. Re-created its InstanceList.,29
+openstack_abnormal.log,"Total usable vcpus: <NUM>, total allocated vcpus: <NUM>",135
+openstack_abnormal.log,Unknown base file: <PATH>,270
+openstack_abnormal.log,"While synchronizing instance power states, found <NUM> instances in the database and <NUM> instances on the hypervisor.",4
+openstack_abnormal.log,"[instance: <UUID>] Attempting claim: memory <NUM> MB, disk <NUM> GB, vcpus <NUM> CPU",196
+openstack_abnormal.log,[instance: <UUID>] Claim successful,196
+openstack_abnormal.log,[instance: <UUID>] Creating image,197
+openstack_abnormal.log,[instance: <UUID>] Deleting instance files <PATH>,196
+openstack_abnormal.log,[instance: <UUID>] Deletion of <PATH> complete,196
+openstack_abnormal.log,[instance: <UUID>] During sync_power_state the instance has a pending task (spawning). Skip.,387
+openstack_abnormal.log,[instance: <UUID>] Instance destroyed successfully.,196
+openstack_abnormal.log,[instance: <UUID>] Instance spawned successfully.,197
+openstack_abnormal.log,[instance: <UUID>] Terminating instance,196
+openstack_abnormal.log,[instance: <UUID>] Took <NUM> seconds to build instance.,197
+openstack_abnormal.log,[instance: <UUID>] Took <NUM> seconds to deallocate network for instance.,196
+openstack_abnormal.log,[instance: <UUID>] Took <NUM> seconds to destroy the instance on the hypervisor.,196
+openstack_abnormal.log,[instance: <UUID>] Took <NUM> seconds to spawn the instance on the hypervisor.,197
+openstack_abnormal.log,"[instance: <UUID>] Total disk: <NUM> GB, used: <NUM> GB",196
+openstack_abnormal.log,"[instance: <UUID>] Total memory: <NUM> MB, used: <NUM> MB",196
+openstack_abnormal.log,"[instance: <UUID>] Total vcpu: <NUM> VCPU, used: <NUM> VCPU",196
+openstack_abnormal.log,[instance: <UUID>] VM Paused (Lifecycle Event),197
+openstack_abnormal.log,[instance: <UUID>] VM Resumed (Lifecycle Event),394
+openstack_abnormal.log,[instance: <UUID>] VM Started (Lifecycle Event),197
+openstack_abnormal.log,[instance: <UUID>] VM Stopped (Lifecycle Event),197
+openstack_abnormal.log,"[instance: <UUID>] disk limit not specified, defaulting to unlimited",196
+openstack_abnormal.log,"[instance: <UUID>] memory limit: <NUM> MB, free: <NUM> MB",196
+openstack_abnormal.log,"[instance: <UUID>] vcpu limit not specified, defaulting to unlimited",196
+openstack_abnormal.log,"couldn't obtain the vcpu count from domain id: <UUID>, exception: Requested operation is not valid: cpu affinity is not supported",1
+openstack_abnormal.log,image <UUID> at (<PATH> checking,766
+openstack_abnormal.log,"image <UUID> at (<PATH> in use: on this node <NUM> local, <NUM> on other nodes sharing this instance storage",766
+openstack_normal1.log,<EMPTY>,1
+openstack_normal1.log,"<IP> ""DELETE <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",556
+openstack_normal1.log,"<IP> ""GET <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",18842
+openstack_normal1.log,"<IP> ""POST <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",1668
+openstack_normal1.log,"<IP>,<IP> ""GET <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",5558
+openstack_normal1.log,Active base files: <PATH>,2148
+openstack_normal1.log,Auditing locally available compute resources for node cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us,378
+openstack_normal1.log,Bad response code while validating token: <NUM>,1
+openstack_normal1.log,Base or swap file too young to remove: <PATH>,283
+openstack_normal1.log,Command: <PATH> -m oslo_concurrency.prlimit --as=<NUM> --cpu=<NUM> -- env LC_ALL=C LANG=C qemu-img info <PATH>,1
+openstack_normal1.log,Compute_service record updated for cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us:cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us,378
+openstack_normal1.log,Creating event network-vif-plugged:<UUID> for instance <UUID>,556
+openstack_normal1.log,Error during ComputeManager._run_image_cache_manager_pass,1
+openstack_normal1.log,Exit code: <NUM>,1
+openstack_normal1.log,"File ""<PATH>"", line <NUM>, in _age_and_verify_cached_images",1
+openstack_normal1.log,"File ""<PATH>"", line <NUM>, in _list_backing_images",1
+openstack_normal1.log,"File ""<PATH>"", line <NUM>, in _run_image_cache_manager_pass",1
+openstack_normal1.log,"File ""<PATH>"", line <NUM>, in get_disk_backing_file",1
+openstack_normal1.log,"File ""<PATH>"", line <NUM>, in manage_image_cache",1
+openstack_normal1.log,"File ""<PATH>"", line <NUM>, in qemu_img_info",1
+openstack_normal1.log,"File ""<PATH>"", line <NUM>, in run_periodic_tasks",1
+openstack_normal1.log,"File ""<PATH>"", line <NUM>, in update",1
+openstack_normal1.log,Final resource view: name=cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us phys_ram=64172MB used_ram=2560MB phys_disk=15GB used_disk=20GB total_vcpus=<NUM> used_vcpus=<NUM> pci_stats=[],272
+openstack_normal1.log,Final resource view: name=cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us phys_ram=64172MB used_ram=512MB phys_disk=15GB used_disk=0GB total_vcpus=<NUM> used_vcpus=<NUM> pci_stats=[],106
+openstack_normal1.log,HTTP exception thrown: No instances found for any event,556
+openstack_normal1.log,"Identity response: <!DOCTYPE HTML PUBLIC ""-<PATH> HTML <NUM>/<PATH>"">",1
+openstack_normal1.log,InvalidDiskInfo: Disk info file is invalid: qemu-img failed to execute on <PATH> : Unexpected error while running command.,1
+openstack_normal1.log,Removable base files: <PATH>,838
+openstack_normal1.log,Removing base or swap file: <PATH>,555
+openstack_normal1.log,Running instance usage audit for host cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us from <NUM>-<NUM>-<NUM> <NUM>:<NUM>:<NUM> to <NUM>-<NUM>-<NUM> <NUM>:<NUM>:<NUM>. <NUM> instances.,7
+openstack_normal1.log,"Stderr: u""qemu-img: Could not open '<PATH>': Could not open '<PATH>': No such file or directory\n""",1
+openstack_normal1.log,Stdout: u'',1
+openstack_normal1.log,Successfully synced instances from host 'cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us'.,80
+openstack_normal1.log,The instance sync for host 'cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us' did not match. Re-created its InstanceList.,109
+openstack_normal1.log,"Total usable vcpus: <NUM>, total allocated vcpus: <NUM>",378
+openstack_normal1.log,Traceback (most recent call last):,1
+openstack_normal1.log,Unable to validate token: Failed to fetch token data from identity server,1
+openstack_normal1.log,Unknown base file: <PATH>,838
+openstack_normal1.log,"While synchronizing instance power states, found <NUM> instances in the database and <NUM> instances on the hypervisor.",14
+openstack_normal1.log,"[instance: <UUID>] Attempting claim: memory <NUM> MB, disk <NUM> GB, vcpus <NUM> CPU",556
+openstack_normal1.log,[instance: <UUID>] Claim successful,556
+openstack_normal1.log,[instance: <UUID>] Creating image,556
+openstack_normal1.log,[instance: <UUID>] Deleting instance files <PATH>,556
+openstack_normal1.log,[instance: <UUID>] Deletion of <PATH> complete,556
+openstack_normal1.log,[instance: <UUID>] During sync_power_state the instance has a pending task (deleting). Skip.,2
+openstack_normal1.log,[instance: <UUID>] During sync_power_state the instance has a pending task (spawning). Skip.,1075
+openstack_normal1.log,[instance: <UUID>] Instance destroyed successfully.,556
+openstack_normal1.log,[instance: <UUID>] Instance spawned successfully.,556
+openstack_normal1.log,[instance: <UUID>] Terminating instance,556
+openstack_normal1.log,[instance: <UUID>] Took <NUM> seconds to build instance.,556
+openstack_normal1.log,[instance: <UUID>] Took <NUM> seconds to deallocate network for instance.,556
+openstack_normal1.log,[instance: <UUID>] Took <NUM> seconds to destroy the instance on the hypervisor.,556
+openstack_normal1.log,[instance: <UUID>] Took <NUM> seconds to spawn the instance on the hypervisor.,556
+openstack_normal1.log,"[instance: <UUID>] Total disk: <NUM> GB, used: <NUM> GB",556
+openstack_normal1.log,"[instance: <UUID>] Total memory: <NUM> MB, used: <NUM> MB",556
+openstack_normal1.log,"[instance: <UUID>] Total vcpu: <NUM> VCPU, used: <NUM> VCPU",556
+openstack_normal1.log,[instance: <UUID>] VM Paused (Lifecycle Event),556
+openstack_normal1.log,[instance: <UUID>] VM Resumed (Lifecycle Event),1112
+openstack_normal1.log,[instance: <UUID>] VM Started (Lifecycle Event),556
+openstack_normal1.log,[instance: <UUID>] VM Stopped (Lifecycle Event),556
+openstack_normal1.log,"[instance: <UUID>] disk limit not specified, defaulting to unlimited",556
+openstack_normal1.log,"[instance: <UUID>] memory limit: <NUM> MB, free: <NUM> MB",556
+openstack_normal1.log,"[instance: <UUID>] vcpu limit not specified, defaulting to unlimited",556
+openstack_normal1.log,"backing_file = images.qemu_img_info(path, format).backing_file",1
+openstack_normal1.log,"couldn't obtain the vcpu count from domain id: <UUID>, exception: Requested operation is not valid: cpu affinity is not supported",2
+openstack_normal1.log,disk_path),1
+openstack_normal1.log,image <UUID> at (<PATH> checking,2149
+openstack_normal1.log,"image <UUID> at (<PATH> in use: on this node <NUM> local, <NUM> on other nodes sharing this instance storage",2149
+openstack_normal1.log,inuse_backing_images = self._list_backing_images(),1
+openstack_normal1.log,raise exception.InvalidDiskInfo(reason=msg),1
+openstack_normal1.log,"self._age_and_verify_cached_images(context, all_instances, base_dir)",1
+openstack_normal1.log,"self.driver.manage_image_cache(context, filtered_instances)",1
+openstack_normal1.log,"self.image_cache_manager.update(context, all_instances)",1
+openstack_normal1.log,"task(self, context)",1
+openstack_normal2.log,<EMPTY>,7
+openstack_normal2.log,"<IP> ""DELETE <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",1312
+openstack_normal2.log,"<IP> ""GET <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",44486
+openstack_normal2.log,"<IP> ""POST <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",3938
+openstack_normal2.log,"<IP>,<IP> ""GET <PATH> HTTP/<NUM>"" status: <NUM> len: <NUM> time: <NUM>",12957
+openstack_normal2.log,Active base files: <PATH>,9121
+openstack_normal2.log,Auditing locally available compute resources for node cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us,1226
+openstack_normal2.log,Bad response code while validating token: <NUM>,1
+openstack_normal2.log,Base or swap file too young to remove: <PATH>,638
+openstack_normal2.log,Command: <PATH> -m oslo_concurrency.prlimit --as=<NUM> --cpu=<NUM> -- env LC_ALL=C LANG=C qemu-img info <PATH>,7
+openstack_normal2.log,Compute_service record updated for cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us:cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us,1226
+openstack_normal2.log,Creating event network-vif-plugged:<UUID> for instance <UUID>,1313
+openstack_normal2.log,Error during ComputeManager._run_image_cache_manager_pass,7
+openstack_normal2.log,Exit code: <NUM>,7
+openstack_normal2.log,"File ""<PATH>"", line <NUM>, in _age_and_verify_cached_images",7
+openstack_normal2.log,"File ""<PATH>"", line <NUM>, in _list_backing_images",7
+openstack_normal2.log,"File ""<PATH>"", line <NUM>, in _run_image_cache_manager_pass",7
+openstack_normal2.log,"File ""<PATH>"", line <NUM>, in get_disk_backing_file",7
+openstack_normal2.log,"File ""<PATH>"", line <NUM>, in manage_image_cache",7
+openstack_normal2.log,"File ""<PATH>"", line <NUM>, in qemu_img_info",7
+openstack_normal2.log,"File ""<PATH>"", line <NUM>, in run_periodic_tasks",7
+openstack_normal2.log,"File ""<PATH>"", line <NUM>, in update",7
+openstack_normal2.log,Final resource view: name=cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us phys_ram=64172MB used_ram=2560MB phys_disk=15GB used_disk=20GB total_vcpus=<NUM> used_vcpus=<NUM> pci_stats=[],979
+openstack_normal2.log,Final resource view: name=cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us phys_ram=64172MB used_ram=512MB phys_disk=15GB used_disk=0GB total_vcpus=<NUM> used_vcpus=<NUM> pci_stats=[],247
+openstack_normal2.log,HTTP exception thrown: No instances found for any event,1312
+openstack_normal2.log,"Identity response: <!DOCTYPE HTML PUBLIC ""-<PATH> HTML <NUM>/<PATH>"">",1
+openstack_normal2.log,InvalidDiskInfo: Disk info file is invalid: qemu-img failed to execute on <PATH> : Unexpected error while running command.,7
+openstack_normal2.log,Removable base files: <PATH>,1951
+openstack_normal2.log,Removing base or swap file: <PATH>,1313
+openstack_normal2.log,Running instance usage audit for host cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us from <NUM>-<NUM>-<NUM> <NUM>:<NUM>:<NUM> to <NUM>-<NUM>-<NUM> <NUM>:<NUM>:<NUM>. <NUM> instances.,21
+openstack_normal2.log,"Stderr: u""qemu-img: Could not open '<PATH>': Could not open '<PATH>': No such file or directory\n""",7
+openstack_normal2.log,Stdout: u'',7
+openstack_normal2.log,Successfully synced instances from host 'cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us'.,384
+openstack_normal2.log,The instance sync for host 'cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us' did not match. Re-created its InstanceList.,226
+openstack_normal2.log,"Total usable vcpus: <NUM>, total allocated vcpus: <NUM>",1226
+openstack_normal2.log,Traceback (most recent call last):,7
+openstack_normal2.log,Unable to validate token: Failed to fetch token data from identity server,1
+openstack_normal2.log,Unknown base file: <PATH>,1951
+openstack_normal2.log,"While synchronizing instance power states, found <NUM> instances in the database and <NUM> instances on the hypervisor.",27
+openstack_normal2.log,"[instance: <UUID>] Attempting claim: memory <NUM> MB, disk <NUM> GB, vcpus <NUM> CPU",1313
+openstack_normal2.log,[instance: <UUID>] Claim successful,1313
+openstack_normal2.log,[instance: <UUID>] Creating image,1313
+openstack_normal2.log,[instance: <UUID>] Deleting instance files <PATH>,1312
+openstack_normal2.log,[instance: <UUID>] Deletion of <PATH> complete,1312
+openstack_normal2.log,[instance: <UUID>] During sync_power_state the instance has a pending task (deleting). Skip.,1
+openstack_normal2.log,[instance: <UUID>] During sync_power_state the instance has a pending task (networking). Skip.,1
+openstack_normal2.log,[instance: <UUID>] During sync_power_state the instance has a pending task (spawning). Skip.,2587
+openstack_normal2.log,[instance: <UUID>] Instance destroyed successfully.,1312
+openstack_normal2.log,[instance: <UUID>] Instance spawned successfully.,1313
+openstack_normal2.log,[instance: <UUID>] Terminating instance,1312
+openstack_normal2.log,[instance: <UUID>] Took <NUM> seconds to build instance.,1313
+openstack_normal2.log,[instance: <UUID>] Took <NUM> seconds to deallocate network for instance.,1313
+openstack_normal2.log,[instance: <UUID>] Took <NUM> seconds to destroy the instance on the hypervisor.,1312
+openstack_normal2.log,[instance: <UUID>] Took <NUM> seconds to spawn the instance on the hypervisor.,1313
+openstack_normal2.log,"[instance: <UUID>] Total disk: <NUM> GB, used: <NUM> GB",1313
+openstack_normal2.log,"[instance: <UUID>] Total memory: <NUM> MB, used: <NUM> MB",1313
+openstack_normal2.log,"[instance: <UUID>] Total vcpu: <NUM> VCPU, used: <NUM> VCPU",1313
+openstack_normal2.log,[instance: <UUID>] VM Paused (Lifecycle Event),1313
+openstack_normal2.log,[instance: <UUID>] VM Resumed (Lifecycle Event),2626
+openstack_normal2.log,[instance: <UUID>] VM Started (Lifecycle Event),1313
+openstack_normal2.log,[instance: <UUID>] VM Stopped (Lifecycle Event),1314
+openstack_normal2.log,"[instance: <UUID>] disk limit not specified, defaulting to unlimited",1313
+openstack_normal2.log,"[instance: <UUID>] memory limit: <NUM> MB, free: <NUM> MB",1313
+openstack_normal2.log,"[instance: <UUID>] vcpu limit not specified, defaulting to unlimited",1313
+openstack_normal2.log,"backing_file = images.qemu_img_info(path, format).backing_file",7
+openstack_normal2.log,"couldn't obtain the vcpu count from domain id: <UUID>, exception: Requested operation is not valid: cpu affinity is not supported",9
+openstack_normal2.log,disk_path),7
+openstack_normal2.log,image <UUID> at (<PATH> checking,9128
+openstack_normal2.log,"image <UUID> at (<PATH> in use: on this node <NUM> local, <NUM> on other nodes sharing this instance storage",9128
+openstack_normal2.log,inuse_backing_images = self._list_backing_images(),7
+openstack_normal2.log,raise exception.InvalidDiskInfo(reason=msg),7
+openstack_normal2.log,"self._age_and_verify_cached_images(context, all_instances, base_dir)",7
+openstack_normal2.log,"self.driver.manage_image_cache(context, filtered_instances)",7
+openstack_normal2.log,"self.image_cache_manager.update(context, all_instances)",7
+openstack_normal2.log,"task(self, context)",7

@@ -1,0 +1,25 @@
+{
+  "archive_sha256": "87c98c5ed03262e05cdb7a6f3717033df76d88fda0f7d2db23bd9fa4200f1879",
+  "unparsed_lines": 0,
+  "continuation_lines": 0,
+  "labelled_anomalous_vms": 4,
+  "python": "3.12.14",
+  "pandas": "2.2.3",
+  "numpy": "2.3.5",
+  "matplotlib": "3.10.8",
+  "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 4,
+    "TN": 194,
+    "precision": null,
+    "recall_observed": 0.0,
+    "positive_labels_total": 4,
+    "positive_labels_with_explicit_vm_records": 4,
+    "positive_labels_eligible": 4,
+    "baseline_rare_count_cutoff": 5,
+    "minimum_vm_events": 5,
+    "vm_rare_fraction_threshold": 0.1,
+    "burst_events_per_5min_threshold": 712.5
+  }
+}
