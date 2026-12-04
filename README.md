@@ -26,7 +26,7 @@ This project analyzes 2,000 structured system log records from the Loghub OpenSt
 - [1. Dataset Exploration & Preprocessing](#1-dataset-exploration--preprocessing)
 - [2. System Activity Analysis & Hotspot Profiling](#2-system-activity-analysis--hotspot-profiling)
 - [3. Abnormal Event Investigation & Race Conditions](#3-abnormal-event-investigation--race-conditions)
-- [4. OS Theory Interpretation & Limitations](#4-os-theory-interpretation-limitations)
+- [4. OS Theory Interpretation & Limitations](#4-os-theory-interpretation--limitations)
 - ---
 
 ## 1. Dataset Exploration & Preprocessing
