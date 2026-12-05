@@ -1,0 +1,58 @@
+===== Dataset Profile =====
+Source: https://github.com/logpai/loghub/tree/master/OpenStack
+Scope: Full OpenStack logs
+Total Records: 207,820
+Total Columns (before Timestamp): 11
+Columns: SourceFile, LineId, Scenario, Logrecord, Date, Time, Pid, Level, Component, ADDR, Content
+
+===== Raw Log Inspection =====
+openstack_normal1.log (normal) | Raw lines: 52,312 | Matched: 52,312 | Unmatched: 0
+openstack_normal2.log (normal) | Raw lines: 137,074 | Matched: 137,074 | Unmatched: 0
+openstack_abnormal.log (fault_injection) | Raw lines: 18,434 | Matched: 18,434 | Unmatched: 0
+
+===== Sampling Period =====
+Valid Timestamp: 207,820
+Missing Date/Time: 0
+Invalid Timestamp: 0
+Start: 2017-05-14 19:39:01.445000
+End: 2017-05-17 12:02:35.320000
+Duration: 2 days 16:23:33.875000
+Number of Observed Dates: 3
+
+===== Missing Values =====
+            Missing  Missing %
+SourceFile        0       0.00
+LineId            0       0.00
+Scenario          0       0.00
+Logrecord         0       0.00
+Date              0       0.00
+Time              0       0.00
+Pid               0       0.00
+Level             0       0.00
+Component         0       0.00
+ADDR          15646       7.53
+Content           8       0.00
+
+===== Process, Service and Events =====
+Unique Pid: 24
+Unique Component: 12
+Unique EventId: not provided
+Unique EventTemplate: 73
+Records by Scenario:
+Scenario
+normal             189386
+fault_injection     18434
+anomaly_labels.txt: 4 distinct VM UUIDs
+Scenario is assigned by source file.
+
+===== Representative Records =====
+            SourceFile  LineId               Timestamp   Pid   Level                      Component        Scenario                                                           EventTemplate
+ openstack_normal1.log       1 2017-05-16 00:00:00.008 25746    INFO nova.osapi_compute.wsgi.server          normal                                                                HTTP GET
+ openstack_normal1.log       7 2017-05-16 00:00:04.500  2931    INFO           nova.compute.manager          normal                         [instance: <UUID>] VM Started (Lifecycle Event)
+ openstack_normal1.log      12 2017-05-16 00:00:05.185  2931    INFO   nova.virt.libvirt.imagecache          normal          image <UUID> at (/var/lib/nova/instances/_base/<ID>): checking
+ openstack_normal2.log       1 2017-05-16 15:15:54.960  2931    INFO           nova.compute.manager          normal [instance: <UUID>] Took <N> seconds to deallocate network for instance.
+ openstack_normal2.log       2 2017-05-16 15:15:55.746  2931 WARNING   nova.virt.libvirt.imagecache          normal                                               Unknown base file: <PATH>
+ openstack_normal2.log       3 2017-05-16 15:15:55.747  2931    INFO   nova.virt.libvirt.imagecache          normal                                            Removable base files: <PATH>
+openstack_abnormal.log       1 2017-05-14 19:39:01.445 25746    INFO nova.osapi_compute.wsgi.server fault_injection                                                                HTTP GET
+openstack_abnormal.log       3 2017-05-14 19:39:02.007  2931    INFO       nova.virt.libvirt.driver fault_injection                                       [instance: <UUID>] Creating image
+openstack_abnormal.log       5 2017-05-14 19:39:03.166  2931    INFO           nova.compute.manager fault_injection                         [instance: <UUID>] VM Stopped (Lifecycle Event)
