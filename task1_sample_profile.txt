@@ -1,0 +1,52 @@
+===== Dataset Profile =====
+Source: https://github.com/logpai/loghub/tree/master/OpenStack
+Scope: OpenStack_2k.log_structured.csv
+Total Records: 2,000
+Total Columns (before Timestamp): 11
+Columns: LineId, Logrecord, Date, Time, Pid, Level, Component, ADDR, Content, EventId, EventTemplate
+
+===== Raw Log Inspection =====
+OpenStack_2k.log (CSV sample) | Raw lines: 2,000 | Matched: 2,000 | Unmatched: 0
+
+===== Sampling Period =====
+Valid Timestamp: 2,000
+Missing Date/Time: 0
+Invalid Timestamp: 0
+Start: 2017-05-16 00:00:00.008000
+End: 2017-05-16 00:14:47.687000
+Duration: 0 days 00:14:47.679000
+Number of Observed Dates: 1
+
+===== Missing Values =====
+               Missing  Missing %
+LineId               0       0.00
+Logrecord            0       0.00
+Date                 0       0.00
+Time                 0       0.00
+Pid                  0       0.00
+Level                0       0.00
+Component            0       0.00
+ADDR               155       7.75
+Content              0       0.00
+EventId              0       0.00
+EventTemplate        0       0.00
+
+===== Process, Service and Events =====
+Unique Pid: 22
+Unique Component: 10
+Unique EventId: 43
+Unique EventTemplate: 43
+Candidate label columns: none
+
+===== Representative Records =====
+LineId               Timestamp   Pid   Level                                         Component EventId                                                               EventTemplate
+     1 2017-05-16 00:00:00.008 25746    INFO                    nova.osapi_compute.wsgi.server     E25                            <*> "GET <*>" status: <*> len: <*> time: <*>.<*>
+     7 2017-05-16 00:00:04.500  2931    INFO                              nova.compute.manager     E22                                [instance: <*>] VM Started (Lifecycle Event)
+    12 2017-05-16 00:00:05.185  2931    INFO                      nova.virt.libvirt.imagecache     E34                                                image <*> at (<*>): checking
+    21 2017-05-16 00:00:10.279 25743    INFO nova.api.openstack.compute.server_external_events     E31     Creating event network-vif-plugged:<*>-<*>-<*>-<*>-<*> for instance <*>
+    24 2017-05-16 00:00:10.302  2931    INFO                          nova.virt.libvirt.driver      E9                              [instance: <*>] Instance spawned successfully.
+    34 2017-05-16 00:00:13.658  2931    INFO                     nova.compute.resource_tracker     E28                   Auditing locally available compute resources for node <*>
+    41 2017-05-16 00:00:16.795 25783    INFO                         nova.metadata.wsgi.server     E25                            <*> "GET <*>" status: <*> len: <*> time: <*>.<*>
+    57 2017-05-16 00:00:20.345  2931 WARNING                      nova.virt.libvirt.imagecache     E42                                                      Unknown base file: <*>
+    60 2017-05-16 00:00:21.067 25746    INFO                           nova.api.openstack.wsgi     E33                     HTTP exception thrown: No instances found for any event
+    64 2017-05-16 00:00:31.092  2931    INFO                               nova.compute.claims      E1 [instance: <*>] Attempting claim: memory <*> MB, disk <*> GB, vcpus <*> CPU
