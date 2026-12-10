@@ -1,0 +1,183 @@
+<!doctype html><meta charset="utf-8"><title>OpenStack Analysis</title><style>body{max-width:1100px;margin:40px auto;font:16px/1.7 sans-serif;padding:20px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px}img{max-width:100%}figure{margin:30px 0}</style>
+<h1>OpenStack System Log Analysis: Reproducible Analysis Draft</h1>
+<p>Data Source: Loghub OpenStack full archive. Research Questions: (1) How do service and event compositions differ between normal and abnormal scenarios? (2) Can activity volume and rare-event rules derived from normal data identify suspicious time windows and anomaly-injected VMs?</p>
+<p>Methodology: <code>normal1</code> serves as the baseline; <code>normal2</code> serves as an additional normal control scenario; <code>abnormal</code> represents the abnormal scenario. Abnormal labels were not used to tune thresholds. This analysis is an exploratory comparison, not a validated, generalizable failure detector.</p>
+<h2>Data and Processing</h2><p>Read directly from the <code>tar.gz</code> archive without extracting to disk. Parse timestamps, PIDs, severity levels, services, and messages using regular expressions; retain empty messages and unparsed lines. Sort by file and timestamp; since timestamps lack source timezone metadata, original local times are preserved. Analyze each file separately without zero-filling observation gaps. Message templates strip request contexts and generalize UUIDs, IPs, file paths, long hashes, and numeric values. Note that this approach also merges meaningful numbers such as status codes, which is a known limitation; raw messages remain in memory for traceability.</p>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>records</th>
+      <th>start</th>
+      <th>end</th>
+      <th>empty_messages</th>
+      <th>templates</th>
+      <th>explicit_vms</th>
+      <th>duration_minutes</th>
+      <th>events_per_minute</th>
+    </tr>
+    <tr>
+      <th>file</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>openstack_abnormal.log</th>
+      <td>18434</td>
+      <td>2017-05-14 19:39:01.445</td>
+      <td>2017-05-14 21:56:25.531</td>
+      <td>0</td>
+      <td>46</td>
+      <td>198</td>
+      <td>137.401433</td>
+      <td>134.161628</td>
+    </tr>
+    <tr>
+      <th>openstack_normal1.log</th>
+      <td>52312</td>
+      <td>2017-05-16 00:00:00.008</td>
+      <td>2017-05-16 06:25:02.870</td>
+      <td>1</td>
+      <td>74</td>
+      <td>557</td>
+      <td>385.047700</td>
+      <td>135.858492</td>
+    </tr>
+    <tr>
+      <th>openstack_normal2.log</th>
+      <td>137074</td>
+      <td>2017-05-16 15:15:54.960</td>
+      <td>2017-05-17 12:02:35.320</td>
+      <td>7</td>
+      <td>75</td>
+      <td>1315</td>
+      <td>1246.672667</td>
+      <td>109.951877</td>
+    </tr>
+  </tbody>
+</table>
+<h2>Severity Level Statistics</h2>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>level</th>
+      <th>CRITICAL</th>
+      <th>ERROR</th>
+      <th>INFO</th>
+      <th>WARNING</th>
+    </tr>
+    <tr>
+      <th>file</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>openstack_normal1.log</th>
+      <td>1</td>
+      <td>25</td>
+      <td>51431</td>
+      <td>855</td>
+    </tr>
+    <tr>
+      <th>openstack_normal2.log</th>
+      <td>1</td>
+      <td>169</td>
+      <td>134916</td>
+      <td>1988</td>
+    </tr>
+    <tr>
+      <th>openstack_abnormal.log</th>
+      <td>0</td>
+      <td>0</td>
+      <td>18159</td>
+      <td>275</td>
+    </tr>
+  </tbody>
+</table>
+<p>Key Finding: Normal scenarios contain a total of 194 ERROR records, whereas <code>abnormal</code> contains zero ERROR records. Therefore, ERROR counts cannot serve directly as a VM failure label in this dataset. Log severity reflects the logger's assessment of an event's severity, which is distinct from the overall failure state of a VM.</p>
+<figure><h2>Log severity composition</h2><img src="01_levels.png" alt="Log severity composition"><figcaption>Severity is not a VM failure label. Normal scenarios also contain ERROR records.</figcaption></figure>
+<figure><h2>Service component comparison</h2><img src="02_components.png" alt="Service component comparison"><figcaption>Percentages normalize different record totals; workloads and collection periods may differ.</figcaption></figure>
+<figure><h2>Activity over relative time</h2><img src="03_activity.png" alt="Activity over relative time"><figcaption>Files are separate observation periods. Relative time does not align equivalent experiments; edge bins are partial.</figcaption></figure>
+<figure><h2>Heuristic message-template frequency</h2><img src="04_templates.png" alt="Heuristic message-template frequency"><figcaption>Variable fields are normalized with transparent regex rules. Over-merging and under-merging are possible.</figcaption></figure>
+<figure><h2>Suspected activity bursts</h2><img src="05_bursts.png" alt="Suspected activity bursts"><figcaption>Threshold uses complete normal1 bins: max(median + 3 scaled MAD, 99th percentile). Partial bins are not flagged. Bursts are not verified failures.</figcaption></figure>
+<figure><h2>Rare-message fraction over time</h2><img src="06_rare.png" alt="Rare-message fraction over time"><figcaption>Rare = at most 5 occurrences in normal1. New workloads can produce rare messages without a fault.</figcaption></figure>
+<figure><h2>VM-level exploratory evaluation</h2><img src="07_vm_confusion.png" alt="VM-level exploratory evaluation"><figcaption>Only VMs with explicit [instance: UUID] records in abnormal are evaluated. Unlisted VMs are assumed negative; low-volume VMs are retained as unflagged.</figcaption></figure>
+<h2>VM Rules and Evaluation</h2><p>Only explicit <code>[instance: UUID]</code> associations are used; request IDs or arbitrary UUIDs are not treated as VMs. A VM is flagged only if it has at least 5 events and a rare-template fraction greater than <code>max(0.10, 95th percentile of eligible normal1 VMs)</code>. This rarity rule may miss genuine failures that repeatedly emit common messages. Thresholds were not tuned to inflate evaluation metrics.</p>
+<table border="1" class="dataframe">
+  <tbody>
+    <tr>
+      <th>TP</th>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>FP</th>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>FN</th>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>TN</th>
+      <td>194</td>
+    </tr>
+    <tr>
+      <th>precision</th>
+      <td>None</td>
+    </tr>
+    <tr>
+      <th>recall_observed</th>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>positive_labels_total</th>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>positive_labels_with_explicit_vm_records</th>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>positive_labels_eligible</th>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>baseline_rare_count_cutoff</th>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>minimum_vm_events</th>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>vm_rare_fraction_threshold</th>
+      <td>0.1</td>
+    </tr>
+    <tr>
+      <th>burst_events_per_5min_threshold</th>
+      <td>712.5</td>
+    </tr>
+  </tbody>
+</table>
+<h2>OS Interpretation and Limitations</h2><p>(1) Normal data also contains ERRORs: service error handling or periodic task errors do not equate to a full system outage and must be interpreted alongside context and external labels. (2) Service components and message frequencies help illuminate service activity and diagnostic clues, but log volume cannot be used to infer CPU/memory utilization or user experience. (3) Activity bursts may stem from workload shifts, retries, or logging policy changes and cannot be attributed to a root cause from plots alone. (4) Observation windows and workloads differ across files, precluding causal experiments; with only one abnormal scenario and four positive instances, evaluation uncertainty is high. (5) Treating unlisted VMs as negatives is an evaluation assumption, and labels do not provide line-level failure timestamps. (6) Only events with explicit instance tags participate in VM evaluation; results cannot be extrapolated to all events. (7) <code>normal1</code> was used to set thresholds, so its own curve is not an independent test. See tables and <code>run_metadata.json</code> for empty message counts, unparsed line counts, and full parameters.</p>
+<h2>What We Should Learn</h2>
+<ul>
+  <li><strong>Parse raw operating-system logs into structured datasets:</strong> Use regular expressions to extract key fields such as timestamps, process IDs, severity levels, and service components while preserving raw messages and unparsed lines for full traceability.</li>
+  <li><strong>Identify recurring messages, temporal changes, and unusual events:</strong> Normalize dynamic variables (like UUIDs and IP addresses) into generalized message templates, then apply statistical baselines to spot activity bursts and low-frequency templates over time.</li>
+  <li><strong>Understand OS monitoring, system services, logging, and diagnosis:</strong> Examine how distributed cloud services (such as OpenStack Nova) emit routine operational records and error events, recognizing how log patterns reflect service behavior rather than direct hardware metrics.</li>
+  <li><strong>Avoid conflating unusual log activity with confirmed system failure:</strong> Distinguish statistical anomalies, traffic spikes, or isolated <code>ERROR</code> entries from verified VM outages, acknowledging that real faults can occur through common event sequences without triggering simple rarity or severity rules.</li>
+</ul>
+<h2>Reproducibility and References</h2><p>See the project <code>README.md</code>, <code>analysis.py</code>, <code>run_analysis.py</code>, <code>requirements.txt</code>, and Notebook. Figures and summary CSVs can be regenerated; raw logs are omitted from the report, and VM examples are presented using anonymized identifiers and generalized templates.</p><p><a href="https://github.com/logpai/loghub">Loghub repository</a>; <a href="https://github.com/logpai/loghub/tree/master/OpenStack">OpenStack dataset documentation</a>. Citations: Zhu et al., Loghub, ISSRE 2023; Du et al., DeepLog, CCS 2017. The "cloud operating system" referenced in the source refers to a cloud infrastructure management platform; Nova service logs are not equivalent to Linux kernel traces.</p>
+<h2>Actual Performance of Current Rules</h2><p>TP=0, FP=0, FN=4, TN=194. Precision is undefined when no positive predictions are made; do not record an undefined value as zero. None of the four labeled VMs in this round were detected by the rarity rule, indicating that common events can also compose abnormal behavior—future work can investigate event sequences and lifecycles. This reflects a limitation of the current rules rather than an impossibility of detection across all methods.</p>
