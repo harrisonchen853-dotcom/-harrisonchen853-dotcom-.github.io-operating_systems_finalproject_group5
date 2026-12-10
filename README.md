@@ -1,96 +1,105 @@
-# operating_systems_finalproject_group5
+# Operating Systems Final Project — Group 5 (Project Hub)
 
-##  [test](https://harrisonchen853-dotcom.github.io/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/outputs/report(1).html)
+> **Topic 1: Experimental Analysis of OpenStack System Logs**  
+> **Course:** EEB310 Operating Systems, Yuan Ze University  
+> **Dataset:** Loghub OpenStack Full Archive (`207,820` records across 2 normal runs & 1 fault-injection run)
 
-# Operating Systems Final Project: System Log Analysis (Topic 1)
+Welcome to the **Group 5 Project Hub**. Use the links below to jump directly to our full online technical report, generated visualizations, summary tables, analysis scripts, and reproduction guide.
 
-## Topic, Learning objectives, Members, Navigation
-
-### Topic
-**Topic 1: System Log Analysis (OpenStack Log Analytics)**  
-This project analyzes 2,000 structured system log records from the Loghub OpenStack dataset. It focuses on identifying system activity patterns, subsystem component hotspots, dominant message event templates, abnormal state race conditions, and mapping empirical log data to core Operating System theoretical principles.
-
-### Learning objectives
-1. **Dataset Exploration & Preprocessing**: Parse raw and structured log lines into 11 clean attributes with zero missing data values.
-2. **System Activity Profiling**: Quantify log severity distributions and identify dominant subsystem drivers (`nova.osapi_compute.wsgi.server`, `nova.virt.libvirt.imagecache`).
-3. **Anomaly & Race Condition Investigation**: Establish heuristic severity/frequency filters to detect critical section state concurrency issues during `sync_power_state`.
-4. **OS Theory Bridging**: Connect empirical observations to OS mechanisms, including REST API socket polling, hypervisor memory/image caching, and asynchronous task state locks.
-
-### Members
-- 1141610
-- 1140324
-- 1140347
-- 1140350
-- 1140353
-- 1140354
-
-### Navigation
-- [1. Dataset Exploration & Preprocessing](#1-dataset-exploration--preprocessing)
-- [2. System Activity Analysis & Hotspot Profiling](#2-system-activity-analysis--hotspot-profiling)
-- [3. Abnormal Event Investigation & Race Conditions](#3-abnormal-event-investigation--race-conditions)
-- [4. OS Theory Interpretation & Limitations](#4-os-theory-interpretation--limitations)
-- ---
-
-## 1. Dataset Exploration & Preprocessing
-
-- **Dataset Source**: Loghub OpenStack Log Dataset (2,000 structured records).
-- **Attribute Schema (11 Columns)**:
-  - `Record_ID`, `Timestamp`, `Log_Level`, `Component_Name`, `Process_ID`, `Thread_ID`, `Event_ID`, `Content_Template`, `HTTP_Status`, `Execution_Time_Sec`, `Raw_Message`.
-- **Data Quality Assessment**: 100% attribute completeness with zero missing or NaN values across all 2,000 rows.
 ---
 
-## 2. System Activity Analysis & Hotspot Profiling
+## Quick Access Lobby (Report & Artifacts)
 
-- **Log Severity Breakdown**:
-  - `INFO`: 1,969 logs (98.45%)
-  - `WARNING`: 31 logs (1.55%)
-- **Top Active Subsystem Components**:
-  1. `nova.osapi_compute.wsgi.server`: 809 logs (40.45%) — API server request handling.
-  2. `nova.virt.libvirt.imagecache`: 336 logs (16.80%) — Image cache lifecycle.
-  3. `nova.compute.manager`: 262 logs (13.10%) — VM instance management.
-  4. `nova.metadata.wsgi.server`: 208 logs (10.40%) — Metadata service REST API.
-  5. `nova.compute.claims`: 168 logs (8.40%) — CPU/Memory resource claims.
-- **Dominant Event Template**:
-  - Event ID `E25` (HTTP GET requests): 931 total occurrences (46.55% of all system activity), driven primarily by status polling.
+### 1. Technical Report & Entry Points
+| File | Description |
+| :--- | :--- |
+| **[Final Technical Report (`outputs/report.html`)](./outputs/report(2).html)** | Complete 7-section English technical report (Introduction, Dataset, Methodology, Results, Discussion, Conclusion, References & Reproducibility) |
+| **[GitHub Pages Entry (`index.html`)](./index.html)** | Root redirect page pointing directly to the online HTML report |
+| **[Run Metadata (`outputs/run_metadata.json`)](./outputs/run_metadata.json)** | Archive SHA-256 hash, pinned software versions, calibrated thresholds, and evaluation metrics |
+
+### 2. Report Figures (`outputs/`)
+| Figure | File Link | What It Shows |
+| :---: | :--- | :--- |
+| **Figure 1** | [`01_levels.png`](./outputs/01_levels.png) | Log severity composition across `normal1`, `normal2`, and `abnormal` |
+| **Figure 2** | [`02_components.png`](./outputs/02_components.png) | Normalized service component percentage comparison |
+| **Figure 3** | [`04_templates.png`](./outputs/04_templates.png) | Heuristic message-template rank-frequency curves (log scale) |
+| **Figure 4** | [`03_activity.png`](./outputs/03_activity.png) | Event activity over relative time (5-minute clock bins) |
+| **Figure 5** | [`05_bursts.png`](./outputs/05_bursts.png) | Suspected activity bursts vs. `normal1` baseline threshold (`712.5 events / 5 min`) |
+| **Figure 6** | [`06_rare.png`](./outputs/06_rare.png) | Rare-message fraction over time across all three scenarios |
+| **Figure 7** | [`07_vm_confusion.png`](./outputs/07_vm_confusion.png) | VM-level exploratory confusion matrix (`198` explicit VMs in `abnormal`) |
+
+### 3. Exported Summary Data Tables (`outputs/`)
+| File Link | Contents |
+| :--- | :--- |
+| [`dataset_profile.csv`](./outputs/dataset_profile.csv) | Record counts, start/end timestamps, durations, templates, and explicit VM counts per file |
+| [`level_counts.csv`](./outputs/level_counts.csv) | Severity level counts (`CRITICAL`, `ERROR`, `INFO`, `WARNING`) per file |
+| [`component_percent.csv`](./outputs/component_percent.csv) | Normalized percentage share of each OpenStack Nova service component |
+| [`template_counts.csv`](./outputs/template_counts.csv) | Generalized message-template frequencies across scenarios |
+| [`time_windows.csv`](./outputs/time_windows.csv) | 5-minute window event counts, burst flags, and rare-message fractions |
+| [`vm_evaluation.csv`](./outputs/vm_evaluation.csv) | Per-VM event counts, rare-template fractions, predictions, and ground-truth labels |
+| [`labelled_vm_examples.csv`](./outputs/labelled_vm_examples.csv) | Anonymized generalized event examples for the 4 labelled anomalous VMs |
+
+### 4. Analysis Scripts & Environment
+| File Link | Purpose |
+| :--- | :--- |
+| [`requirements.txt`](./requirements.txt) | Pinned Python package versions (`pandas==2.2.3`, `numpy==2.3.5`, `matplotlib==3.10.8`) |
+| [`full_analysis.py`](./full_analysis.py) | Full OpenStack dataset profiling, template classification, and timeline plotting |
+| [`figure_generate.py`](./figure_generate.py) | Standalone severity distribution plotting script for full OpenStack logs |
+| [`2k_analysis.py`](./2k_analysis.py) | Early exploratory profiling script for the 2,000-line structured sample |
+
 ---
 
-## 3. Abnormal Event Investigation & Race Conditions
+## Executive Summary of Findings
 
-- **Heuristic Anomaly Criteria**:
-  1. Severity Filtering (`Log_Level == WARNING`: 31 records).
-  2. Low-Frequency Templates (Frequency < 1.5%: `E22`, `E36`, `E42`).
-  3. Critical Section Concurrency State Skips.
-- **Case Study Diagnosis**:
-  - `nova.compute.manager`: *During sync_power_state the instance has a pending task (spawning). Skip.*
-  - **Root Cause**: Concurrency race condition between background audit threads and asynchronous VM spawning tasks, handled safely via state machine locks.
-- **Evaluation Architecture**:
-  - $\text{Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}}$, $\text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}}$ for anomaly injection evaluation.
+* **Total Parsed Records:** `207,820` (`normal1`: 52,312; `normal2`: 137,074; `abnormal`: 18,434) with `0` unparsed lines and `8` retained empty messages.
+* **Severity vs. Failure:** All **194 `ERROR`** and **2 `CRITICAL`** logs appear in the normal datasets, whereas `openstack_abnormal.log` records **0 `ERROR`** entries—proving log severity cannot serve directly as a VM failure label.
+* **Burst & Rare-Event Detection:** Calibrated strictly on `normal1` (`712.5 events / 5 min` burst threshold; `0.10` VM rare-template threshold), our exploratory evaluation over 198 explicit VMs in `abnormal` produced **TP = 0, FP = 0, FN = 4, TN = 194** (`Recall = 0.0`, `Precision = Undefined`). This shows that injected VM faults can consist entirely of common operational messages rather than rare error strings.
+
 ---
 
-## 4. OS Theory Interpretation & Limitations
+## How to Reproduce
 
-- **OS Theoretical Connections**:
-  1. **Client-Server Microservices & API Polling**: High GET request volume (`E25`, 46.55%) reflects REST API socket polling, creating User/Kernel space context switching and socket I/O overhead.
-  2. **Hypervisor Memory & Image Caching**: High imagecache activity (16.8%) illustrates hypervisor page caching and pre-allocated CPU/Memory quota management.
-  3. **Asynchronous Task Schedulers & Mutual Exclusion**: Graceful `sync_power_state` skipping demonstrates OS mutex locks preventing race conditions and deadlocks.
-- **Data Limitations & Uncertainties**:
-  1. Lack of physical hardware metrics (CPU load %, RAM swap rate, Disk Latency).
-  2. Inability to detect unrecorded silent kernel panics or driver deadlocks.
+Tested with **Python 3.12.14** (`pandas==2.2.3`, `numpy==2.3.5`, `matplotlib==3.10.8`).
+
+1. **Clone the repository and install dependencies:**
+   ```bash
+   git clone [https://github.com/harrisonchen853-dotcom/operating_systems_finalproject_group5.git](https://github.com/harrisonchen853-dotcom/operating_systems_finalproject_group5.git)
+   cd operating_systems_finalproject_group5
+   pip install -r requirements.txt
+   ```
+2. **Download the official OpenStack dataset (raw logs are not redistributed in this repository):**
+   * Download `OpenStack_v1.tar.gz` from [Zenodo (Record 8196385)](https://zenodo.org/records/8196385) or the [Loghub OpenStack page](https://github.com/logpai/loghub/tree/master/OpenStack).
+   * Verify archive integrity (SHA-256):  
+     `87c98c5ed03262e05cdb7a6f3717033df76d88fda0f7d2db23bd9fa4200f1879`
+   * Place the downloaded archive (or extracted `openstack_normal1.log`, `openstack_normal2.log`, `openstack_abnormal.log`, and `anomaly_labels.txt`) inside `data/raw/`.
+3. **Run the scripts:**
+   ```bash
+   python full_analysis.py --full data/raw
+   python figure_generate.py --full data/raw
+   ```
+4. **View the report:** Open [`outputs/report.html`](./outputs/report.html) in any web browser.
+
 ---
 
-## 5. Code & Reproducibility
+## Team Members & Individual Contributions
 
-- **Executable Python Script**: `openstack_log_analysis.py`
-- **Generated Visualizations**: `openstack_activity_analysis.png`
-- **Jupyter Notebook**: `openstack_log_analysis.ipynb`
-- **Dependencies**: Python 3.10+, pandas, matplotlib, seaborn.
+> Please ensure every team member fills in their verified individual contributions before final submission.
+
+| Student ID | Role & Specific Contributions |
+| :--- | :--- |
+| **1141610** | *(Fill in specific tasks: e.g., Dataset acquisition, log parsing pipeline, baseline profiling)* |
+| **1140324** | *(Fill in specific tasks: e.g., Temporal activity & burst analysis, visualization scripts)* |
+| **1140347** | *(Fill in specific tasks: e.g., Regex template normalization & rare-message analysis)* |
+| **1140350** | *(Fill in specific tasks: e.g., VM-level evaluation, confusion matrix & run metadata)* |
+| **1140353** | *(Fill in specific tasks: e.g., OS theory interpretation, limitations & draft review)* |
+| **1140354** | *(Fill in specific tasks: e.g., Final 7-section `report.html` integration, GitHub Hub `README.md`, `requirements.txt`, reproducibility verification)* |
+
 ---
 
-## Resource library
-- Loghub OpenStack Dataset
-- OpenStack Infrastructure Documentation
-- Python Data Analysis Code (`openstack_log_analysis.py`)
-- System Activity Visualizations (`openstack_activity_analysis.png`)
-- Technical Markdown Report (`openstack-log-analysis-report.md`)
-- [4. OS Theory Interpretation & Limitations](#4-os-theory-interpretation--limitations)
-- [5. Code & Reproducibility](#5-code--reproducibility)
+## References
+
+1. LogPAI, *Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics*, https://github.com/logpai/loghub
+2. LogPAI, *OpenStack Dataset Documentation*, https://github.com/logpai/loghub/tree/master/OpenStack (Zenodo: https://zenodo.org/records/8196385)
+3. J. Zhu et al., *"Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics,"* IEEE ISSRE, 2023.
+4. M. Du et al., *"DeepLog: Anomaly Detection and Diagnosis from System Logs through Deep Learning,"* ACM CCS, 2017.
+5. A. Silberschatz, P. B. Galvin, and G. Gagne, *Operating System Concepts*, 10th ed., Wiley, 2018.
