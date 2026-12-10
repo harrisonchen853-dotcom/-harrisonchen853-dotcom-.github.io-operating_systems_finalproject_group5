@@ -14,7 +14,6 @@ Welcome to the **Group 5 Project Hub**. Use the links below to jump directly to 
 | File | Description |
 | :--- | :--- |
 | **[Final Technical Report (`outputs/report(2).html`)](https://harrisonchen853-dotcom.github.io/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/outputs/report(2).html)** | Complete 7-section English technical report (Introduction, Dataset, Methodology, Results, Discussion, Conclusion, References & Reproducibility) |
-| **[GitHub Pages Entry (`index.html`)](./index.html)** | Root redirect page pointing directly to the online HTML report |
 | **[Run Metadata (`outputs/run_metadata.json`)](./outputs/run_metadata.json)** | Archive SHA-256 hash, pinned software versions, calibrated thresholds, and evaluation metrics |
 
 ### 2. Report Figures (`outputs/`)
