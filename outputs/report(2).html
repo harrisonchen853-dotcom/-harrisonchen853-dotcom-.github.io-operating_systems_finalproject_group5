@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experimental Analysis of OpenStack System Logs — EEB310 Group 5</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2b5485;
+      --accent: #0f766e;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --callout-bg: #f0f9ff;
+      --callout-border: #0284c7;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.7;
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    /* Top Header */
+    header.hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #ffffff;
+      padding: 48px 24px 36px;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .hero-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .hero-meta {
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 2.15rem;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .hero p.subtitle {
+      margin: 0 0 20px;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      max-width: 820px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .badge-link {
+      text-decoration: none;
+      background: #ffffff;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .badge-link:hover {
+      background: #e2e8f0;
+    }
+
+    /* Sticky Navigation */
+    nav.toc {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .toc-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-size: 0.92rem;
+    }
+
+    .toc a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc a:hover {
+      color: var(--primary);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main Content Container */
+    main.container {
+      max-width: 1060px;
+      margin: 32px auto 64px;
+      padding: 0 24px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      scroll-margin-top: 68px;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 1.5rem;
+      color: var(--primary);
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    h3 {
+      margin-top: 26px;
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+      color: var(--primary-light);
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 24px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.88em;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+
+    /* Callouts */
+    .callout {
+      background: var(--callout-bg);
+      border-left: 4px solid var(--callout-border);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 18px 0;
+    }
+
+    .callout-warn {
+      background: var(--warn-bg);
+      border-left-color: var(--warn-border);
+    }
+
+    .callout strong.callout-title {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--primary);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin: 20px 0 10px;
+    }
+
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 22px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+    }
+
+    thead th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafcff;
+    }
+
+    tbody tr.total-row {
+      background: #f1f5f9;
+      font-weight: 600;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Figures */
+    figure {
+      margin: 26px 0;
+      padding: 18px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto 12px;
+      border-radius: 4px;
+    }
+
+    figcaption {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: left;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    figcaption strong {
+      color: var(--text);
+    }
+
+    /* Two-column parameter table layout */
+    .metrics-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 780px) {
+      section.card {
+        padding: 22px 18px;
+      }
+      .metrics-layout {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 1.7rem;
+      }
+    }
+
+    footer {
+      max-width: 1060px;
+      margin: 0 auto 48px;
+      padding: 0 24px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--primary-light);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-meta">EEB310 Operating Systems &middot; Final Project &middot; Group 5 &middot; Topic 1</div>
+      <h1>Experimental Analysis of OpenStack System Logs</h1>
+      <p class="subtitle">
+        A reproducible quantitative study comparing normal operation and fault-injection behavior across 207,820 OpenStack Nova service logs from the Loghub archive.
+      </p>
+      <div class="hero-badges">
+        <span class="badge">Dataset: Loghub OpenStack (Full Archive)</span>
+        <span class="badge">Records: 207,820</span>
+        <span class="badge">Labelled Anomalous VMs: 4</span>
+        <a class="badge badge-link" href="../README.md">&larr; Project Hub (README)</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Report Sections">
+    <div class="toc-inner">
+      <a href="#introduction">1. Introduction</a>
+      <a href="#dataset">2. Dataset</a>
+      <a href="#methodology">3. Methodology</a>
+      <a href="#results">4. Results</a>
+      <a href="#discussion">5. Discussion</a>
+      <a href="#conclusion">6. Conclusion</a>
+      <a href="#references">7. References &amp; Reproducibility</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- 1. INTRODUCTION -->
+    <section id="introduction" class="card">
+      <h2>1. Introduction</h2>
+      <p>
+        Modern cloud infrastructures rely on distributed operating-system services—such as compute schedulers, hypervisor drivers, image caches, and REST API servers—to coordinate virtual machine (VM) lifecycles. Because system administrators cannot inspect every process state directly in real time, structured and semi-structured service logs serve as a primary telemetry channel for monitoring system behavior, diagnosing anomalies, and understanding operational workloads.
+      </p>
+      <p>
+        In this study, we perform an exploratory, reproducible analysis of the complete <strong>Loghub OpenStack dataset</strong> (207,820 records across two normal runs and one fault-injection run). Rather than treating log analytics as a black-box machine learning task, we apply transparent statistical baselines to evaluate what system logs can—and cannot—reveal about real-world OS and cloud-service behavior.
+      </p>
+
+      <h3>Research Questions</h3>
+      <ol>
+        <li><strong>RQ1 (Service &amp; Event Composition):</strong> How do log severity levels, service component shares, temporal event rates, and message-template distributions differ between normal operation scenarios (<code>normal1</code>, <code>normal2</code>) and a fault-injection scenario (<code>abnormal</code>)?</li>
+        <li><strong>RQ2 (Baseline-Calibrated Detection):</strong> Can transparent activity-burst and rare-message rules calibrated strictly on normal baseline data (<code>normal1</code>) reliably identify suspicious time windows and the four fault-injected VM instances?</li>
+      </ol>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Total Log Records</div>
+          <div class="kpi-value">207,820</div>
+          <div class="kpi-sub">0 unparsed &middot; 0 continuations</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Normal vs. Abnormal</div>
+          <div class="kpi-value">189,386 / 18,434</div>
+          <div class="kpi-sub">2 normal files &middot; 1 fault-injection file</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">ERROR Records</div>
+          <div class="kpi-value">194 vs. 0</div>
+          <div class="kpi-sub">194 in normal &middot; 0 in abnormal</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">VM-Level Recall</div>
+          <div class="kpi-value">0.00 (0 / 4)</div>
+          <div class="kpi-sub">Precision undefined (0 flagged)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DATASET -->
+    <section id="dataset" class="card">
+      <h2>2. Dataset</h2>
+      <p>
+        The dataset is sourced from the official <strong>Loghub OpenStack full archive</strong> (<code>OpenStack_v1.tar.gz</code>, SHA-256: <code>87c98c5ed03262e05cdb7a6f3717033df76d88fda0f7d2db23bd9fa4200f1879</code>), which captures OpenStack Nova service logs generated under two normal operation periods and one fault-injection experiment accompanied by VM-level ground-truth labels (<code>anomaly_labels.txt</code>, identifying 4 anomalous VM UUIDs).
+      </p>
+
+      <h3>Parsing and Preprocessing Pipeline</h3>
+      <ul>
+        <li><strong>Direct Archive Parsing:</strong> Log files are streamed directly from the <code>tar.gz</code> archive without unpacking raw logs to disk, ensuring clean repository management and zero redistribution of raw log files.</li>
+        <li><strong>Field Extraction &amp; Completeness:</strong> Regular expressions extract timestamps, process IDs (PIDs), severity levels, service components, and message bodies. All <strong>207,820 lines</strong> matched cleanly (<code>0</code> unparsed lines, <code>0</code> continuation lines), while <strong>8 empty messages</strong> (1 in <code>normal1</code>, 7 in <code>normal2</code>) were explicitly retained rather than silently dropped.</li>
+        <li><strong>Temporal Handling:</strong> Records are sorted by source file and timestamp. Because the raw logs do not include timezone metadata, timestamps are preserved in their recorded local time. Each file is analyzed independently without zero-filling unobserved gaps between collection windows.</li>
+        <li><strong>Template Generalization:</strong> Message templates strip request context metadata and replace dynamic tokens—UUIDs, IP addresses, file paths, long hexadecimal hashes, and numeric values—with placeholders. This transparent heuristic can merge informative numeric tokens such as HTTP status codes (a known limitation), so raw messages remain retained in memory for traceability.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Source File</th>
+              <th>Scenario Role</th>
+              <th class="num">Records</th>
+              <th>Start Timestamp</th>
+              <th>End Timestamp</th>
+              <th class="num">Duration (min)</th>
+              <th class="num">Events / min</th>
+              <th class="num">Empty Msgs</th>
+              <th class="num">Templates</th>
+              <th class="num">Explicit VMs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>openstack_normal1.log</code></td>
+              <td>Normal (Baseline)</td>
+              <td class="num">52,312</td>
+              <td>2017-05-16 00:00:00.008</td>
+              <td>2017-05-16 06:25:02.870</td>
+              <td class="num">385.05</td>
+              <td class="num">135.86</td>
+              <td class="num">1</td>
+              <td class="num">74</td>
+              <td class="num">557</td>
+            </tr>
+            <tr>
+              <td><code>openstack_normal2.log</code></td>
+              <td>Normal (Control)</td>
+              <td class="num">137,074</td>
+              <td>2017-05-16 15:15:54.960</td>
+              <td>2017-05-17 12:02:35.320</td>
+              <td class="num">1,246.67</td>
+              <td class="num">109.95</td>
+              <td class="num">7</td>
+              <td class="num">75</td>
+              <td class="num">1,315</td>
+            </tr>
+            <tr>
+              <td><code>openstack_abnormal.log</code></td>
+              <td>Fault Injection</td>
+              <td class="num">18,434</td>
+              <td>2017-05-14 19:39:01.445</td>
+              <td>2017-05-14 21:56:25.531</td>
+              <td class="num">137.40</td>
+              <td class="num">134.16</td>
+              <td class="num">0</td>
+              <td class="num">46</td>
+              <td class="num">198</td>
+            </tr>
+            <tr class="total-row">
+              <td>Total</td>
+              <td>All Scenarios</td>
+              <td class="num">207,820</td>
+              <td>2017-05-14 19:39:01.445</td>
+              <td>2017-05-17 12:02:35.320</td>
+              <td class="num">1,769.12</td>
+              <td class="num">&mdash;</td>
+              <td class="num">8</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. METHODOLOGY -->
+    <section id="methodology" class="card">
+      <h2>3. Methodology</h2>
+      <p>
+        To prevent data leakage and preserve analytical integrity, we enforce a strict separation between baseline calibration and evaluation. <code>openstack_normal1.log</code> serves solely as the calibration baseline; <code>openstack_normal2.log</code> provides an independent normal comparison; and <code>openstack_abnormal.log</code> is evaluated against fixed thresholds without using ground-truth labels to tune parameters. Accordingly, this work is an exploratory comparative study rather than a tuned, generalizable production detector.
+      </p>
+
+      <h3>Experimental Comparisons &amp; Detection Rules</h3>
+      <ol>
+        <li><strong>Cross-Scenario Composition Comparison:</strong> Compare normalized severity-level shares (<code>INFO</code>, <code>WARNING</code>, <code>ERROR</code>, <code>CRITICAL</code>), service component proportions, and log-scale template rank-frequency curves across all three files.</li>
+        <li><strong>Activity-Burst Detection (5-Minute Windows):</strong> Aggregate event counts into 5-minute clock bins relative to each file's start. Using only complete bins from <code>normal1</code> (excluding partial boundary bins), define the burst threshold as:
+          <div class="callout">
+            <code>Burst Threshold = max(median + 3 &times; scaled MAD, 99th percentile) = 712.5 events / 5 min</code>
+          </div>
+          Partial edge bins are retained in visualizations for transparency but excluded from burst flagging.
+        </li>
+        <li><strong>Rare-Message &amp; VM-Level Exploratory Evaluation:</strong> Define a message template as <em>rare</em> if it occurs at most <code>5</code> times in <code>normal1</code> (including templates unseen in <code>normal1</code>). For VM-level evaluation in <code>openstack_abnormal.log</code>, only explicit <code>[instance: &lt;UUID&gt;]</code> associations are linked to VMs (request IDs and arbitrary UUIDs are excluded). A VM is flagged as anomalous only if it has at least <code>5</code> explicit events and a rare-template fraction exceeding <code>max(0.10, 95th percentile of eligible normal1 VMs) = 0.10</code>. Performance is measured via confusion matrix counts (TP, FP, FN, TN), Precision, and Recall against <code>anomaly_labels.txt</code>.</li>
+      </ol>
+    </section>
+
+    <!-- 4. RESULTS -->
+    <section id="results" class="card">
+      <h2>4. Results</h2>
+
+      <h3>4.1 Log Severity Composition</h3>
+      <p>
+        Across all 207,820 records, routine <code>INFO</code> messages dominate every file (98.41% overall), followed by <code>WARNING</code> (1.50%). Crucially, every single <code>ERROR</code> (194 records) and <code>CRITICAL</code> (2 records) entry appears in the two <em>normal</em> datasets, whereas the fault-injection dataset (<code>openstack_abnormal.log</code>) contains <strong>zero</strong> <code>ERROR</code> or <code>CRITICAL</code> entries.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Source File</th>
+              <th class="num">CRITICAL</th>
+              <th class="num">ERROR</th>
+              <th class="num">INFO</th>
+              <th class="num">WARNING</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>openstack_normal1.log</code></td>
+              <td class="num">1</td>
+              <td class="num">25</td>
+              <td class="num">51,431</td>
+              <td class="num">855</td>
+              <td class="num">52,312</td>
+            </tr>
+            <tr>
+              <td><code>openstack_normal2.log</code></td>
+              <td class="num">1</td>
+              <td class="num">169</td>
+              <td class="num">134,916</td>
+              <td class="num">1,988</td>
+              <td class="num">137,074</td>
+            </tr>
+            <tr>
+              <td><code>openstack_abnormal.log</code></td>
+              <td class="num">0</td>
+              <td class="num">0</td>
+              <td class="num">18,159</td>
+              <td class="num">275</td>
+              <td class="num">18,434</td>
+            </tr>
+            <tr class="total-row">
+              <td>Total (Share %)</td>
+              <td class="num">2 (0.00%)</td>
+              <td class="num">194 (0.09%)</td>
+              <td class="num">204,506 (98.41%)</td>
+              <td class="num">3,118 (1.50%)</td>
+              <td class="num">207,820 (100.00%)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong class="callout-title">Key Finding 1 — Log Severity Cannot Serve as a VM Failure Label</strong>
+        Normal runs record 194 <code>ERROR</code> events while the fault-injection run records none. Severity levels represent a service logger's local judgment of an exception, which is fundamentally distinct from overall VM failure status.
+      </div>
+
+      <figure>
+        <img src="01_levels.png" alt="Log severity composition across OpenStack scenarios">
+        <figcaption><strong>Figure 1. Log severity composition.</strong> Severity is not a VM failure label; normal scenarios contain all recorded <code>ERROR</code> and <code>CRITICAL</code> entries while <code>openstack_abnormal.log</code> consists entirely of <code>INFO</code> and <code>WARNING</code> logs.</figcaption>
+      </figure>
+
+      <h3>4.2 Service Components and Message-Template Distributions</h3>
+      <p>
+        Normalizing record counts into percentages reveals a highly consistent service architecture across all three scenarios. API handling (<code>nova.osapi_compute.wsgi.server</code>) accounts for roughly 36%–41% of all records, followed by hypervisor image caching (<code>nova.virt.libvirt.imagecache</code>) and VM lifecycle management (<code>nova.compute.manager</code>). Notably, <code>normal2</code> exhibits a higher relative share of <code>imagecache</code> records (~24% vs. ~17%), reflecting its longer observation window and later workload transition.
+      </p>
+
+      <figure>
+        <img src="02_components.png" alt="Service component percentage comparison across scenarios">
+        <figcaption><strong>Figure 2. Service component comparison.</strong> Percentages normalize different record totals across files; differences such as the higher <code>imagecache</code> share in <code>normal2</code> reflect varying workloads and collection durations.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="04_templates.png" alt="Heuristic message-template rank-frequency distribution on log scale">
+        <figcaption><strong>Figure 3. Heuristic message-template frequency.</strong> Variable fields are normalized via transparent regex rules. All three files follow heavy-tailed distributions dominated by a small set of recurring operational templates; <code>normal1</code> (74 templates) and <code>normal2</code> (75 templates) span longer tails than <code>abnormal</code> (46 templates).</figcaption>
+      </figure>
+
+      <h3>4.3 Temporal Activity, Burst Detection, and Rare-Message Trends</h3>
+      <p>
+        Comparing event volume in 5-minute bins shows that all three files operate at a similar active baseline (~650–700 events per 5 minutes). In <code>normal2</code>, activity drops sharply around minute 900 to a steady background floor of ~200 events per 5 minutes, indicating a workload phase transition rather than a service crash. Against the calibrated burst threshold of <code>712.5 events / 5 min</code>, minor spikes are flagged in <code>normal1</code> and <code>normal2</code>, whereas <code>openstack_abnormal.log</code> produces <strong>zero flagged bursts</strong>.
+      </p>
+
+      <figure>
+        <img src="03_activity.png" alt="Event activity over relative time in 5-minute bins">
+        <figcaption><strong>Figure 4. Activity over relative time.</strong> Files represent separate observation periods; relative time does not align equivalent experiments, and edge bins are partial. Note the workload shift in <code>normal2</code> after ~900 minutes.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="05_bursts.png" alt="Suspected activity bursts compared against normal1 baseline threshold">
+        <figcaption><strong>Figure 5. Suspected activity bursts.</strong> Threshold is calibrated on complete <code>normal1</code> bins using <code>max(median + 3 &times; scaled MAD, 99th percentile) = 712.5</code>. Partial bins are unflagged. Bursts appear only in normal files and are not verified failures.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="06_rare.png" alt="Rare-message fraction over time across all three files">
+        <figcaption><strong>Figure 6. Rare-message fraction over time.</strong> Templates with &le; 5 occurrences in <code>normal1</code> are counted as rare. The sharp spike to 0.30 at the end of <code>normal1</code> occurs in a tiny partial boundary bin (low denominator), illustrating why rare-message spikes do not automatically imply faults.</figcaption>
+      </figure>
+
+      <h3>4.4 VM-Level Exploratory Anomaly Evaluation</h3>
+      <p>
+        In <code>openstack_abnormal.log</code>, 198 VM instances have explicit <code>[instance: UUID]</code> records, including all <strong>4 ground-truth anomalous VMs</strong> (all 4 meet the &ge; 5-event eligibility criterion). Applying the baseline rare-template rule (&gt; 0.10 rare fraction) produces zero positive predictions: <strong>TP = 0, FP = 0, FN = 4, TN = 194</strong>.
+      </p>
+
+      <div class="metrics-layout">
+        <figure style="margin: 0;">
+          <img src="07_vm_confusion.png" alt="VM-level exploratory confusion matrix">
+          <figcaption><strong>Figure 7. VM-level exploratory evaluation.</strong> Evaluated strictly on explicit <code>[instance: UUID]</code> records in <code>abnormal</code> (198 VMs total). Unlisted VMs are assumed negative.</figcaption>
+        </figure>
+
+        <div class="table-wrap" style="margin: 0;">
+          <table>
+            <thead>
+              <tr>
+                <th>Evaluation Metric / Parameter</th>
+                <th class="num">Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>True Positives (TP)</td><td class="num">0</td></tr>
+              <tr><td>False Positives (FP)</td><td class="num">0</td></tr>
+              <tr><td>False Negatives (FN)</td><td class="num">4</td></tr>
+              <tr><td>True Negatives (TN)</td><td class="num">194</td></tr>
+              <tr><td>Precision</td><td class="num">Undefined (<code>None</code>)</td></tr>
+              <tr><td>Observed Recall</td><td class="num">0.0000</td></tr>
+              <tr><td>Positive Labels (Total / Explicit / Eligible)</td><td class="num">4 / 4 / 4</td></tr>
+              <tr><td>Baseline Rare Count Cutoff</td><td class="num">&le; 5 in <code>normal1</code></td></tr>
+              <tr><td>Minimum VM Events Required</td><td class="num">5</td></tr>
+              <tr><td>VM Rare-Fraction Threshold</td><td class="num">0.10</td></tr>
+              <tr><td>5-Min Activity Burst Threshold</td><td class="num">712.5 events</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong class="callout-title">Key Finding 2 — Why Precision Is Undefined and Recall Is 0.0</strong>
+        When no instances are flagged as anomalous (<code>TP + FP = 0</code>), Precision is mathematically undefined and must not be misrepresented as zero. All four fault-injected VMs were missed by the rarity rule because their logs consisted of <em>common operational templates</em> rather than rare error strings—demonstrating that genuine system faults can manifest through abnormal event ordering or incomplete lifecycles without generating rare messages.
+      </div>
+    </section>
+
+    <!-- 5. DISCUSSION -->
+    <section id="discussion" class="card">
+      <h2>5. Discussion: Operating Systems Interpretation &amp; Limitations</h2>
+
+      <h3>Operating Systems Perspectives</h3>
+      <ul>
+        <li><strong>Cloud Service Logging vs. Linux Kernel Tracing:</strong> Although OpenStack is frequently described as a "cloud operating system," it is a user-space cloud infrastructure management platform. Nova logs expose service-layer abstractions—API socket polling, hypervisor image cache checks, and VM state-machine transitions—rather than low-level Linux kernel events such as context switches, page faults, or interrupt handlers.</li>
+        <li><strong>Handled Exceptions Do Not Equal System Failure:</strong> Observing 194 <code>ERROR</code> and 2 <code>CRITICAL</code> records inside normal operation demonstrates fault-tolerant exception handling and recovery in background daemons. Conversely, a broken VM lifecycle in <code>openstack_abnormal.log</code> triggered zero <code>ERROR</code> entries, confirming that log severity reflects local exception logging rather than end-to-end process or VM health.</li>
+        <li><strong>Log Telemetry Cannot Directly Measure Hardware Utilization:</strong> High activity shares in <code>nova.osapi_compute.wsgi.server</code> and <code>nova.virt.libvirt.imagecache</code> reveal intense API polling and periodic storage metadata checks, but event volume alone cannot quantify physical CPU utilization, memory pressure, disk latency, or user-perceived performance.</li>
+        <li><strong>Statistical Anomalies vs. Confirmed Faults:</strong> Both the flagged 5-minute activity bursts in <code>normal1</code>/<code>normal2</code> and the 0.30 rare-message spike at the boundary of <code>normal1</code> stem from workload variation, periodic polling, or partial-bin denominator effects—not confirmed faults.</li>
+      </ul>
+
+      <h3>Methodological Limitations and Threats to Validity</h3>
+      <ol>
+        <li><strong>Non-Equivalent Observation Windows:</strong> The three log files span distinct dates, durations, and workloads (e.g., the abrupt workload drop in <code>normal2</code> after ~900 minutes), preventing strict causal equivalence across files.</li>
+        <li><strong>Extreme Class Imbalance &amp; Evaluation Uncertainty:</strong> Only one fault-injection file and four labelled positive VMs exist, leading to high statistical uncertainty in any VM-level evaluation metric.</li>
+        <li><strong>Label Granularity &amp; Negative Assumption:</strong> Ground-truth labels identify VM UUIDs rather than line-level failure timestamps, and unlisted VMs in <code>openstack_abnormal.log</code> are assumed negative.</li>
+        <li><strong>Explicit-Instance Scope:</strong> Only events tagged with explicit <code>[instance: UUID]</code> markers participate in VM evaluation; findings cannot be extrapolated to untagged API or background service logs.</li>
+        <li><strong>Baseline Self-Evaluation Caveat:</strong> Because <code>normal1</code> is used to calibrate thresholds, its own burst and rare-fraction curves do not constitute an independent test set.</li>
+        <li><strong>Regex Over-Merging:</strong> Generalizing all numeric tokens simplifies template grouping but can merge meaningful status codes (e.g., HTTP 200 vs. 404).</li>
+        <li><strong>Rule Scope vs. Sequence Sensitivity:</strong> Our rarity rule cannot detect faults composed solely of high-frequency templates; identifying such faults requires sequence- or lifecycle-state modeling.</li>
+      </ol>
+    </section>
+
+    <!-- 6. CONCLUSION -->
+    <section id="conclusion" class="card">
+      <h2>6. Conclusion</h2>
+      <p>
+        Through a transparent, reproducible analysis of 207,820 OpenStack system logs, we answered both research questions with clear empirical evidence. For <strong>RQ1</strong>, normal and fault-injection runs share broadly similar service compositions dominated by API servers and image-cache checks, while all 194 <code>ERROR</code> records occur in normal operation rather than the fault-injection run. For <strong>RQ2</strong>, baseline-calibrated volume bursts and rare-template thresholds produced zero detections on the four fault-injected VMs (<code>TP = 0, FP = 0, FN = 4, TN = 194</code>), proving that frequency- and severity-based heuristics alone are insufficient when injected faults emit ordinary operational messages.
+      </p>
+
+      <h3>Key Technical Takeaways</h3>
+      <ul>
+        <li><strong>Structured Parsing with Traceability:</strong> Regular expressions reliably transform raw OS service logs into structured datasets while preserving empty messages, unparsed-line counts, and raw text for auditing.</li>
+        <li><strong>Template Normalization &amp; Baseline Monitoring:</strong> Generalizing dynamic variables (UUIDs, IPs, paths) reveals heavy-tailed operational patterns, workload transitions, and boundary-bin artifacts over time.</li>
+        <li><strong>Understanding OS Monitoring Boundaries:</strong> Service logs illuminate daemon activity and lifecycle state changes, but must not be conflated with direct hardware performance counters or kernel traces.</li>
+        <li><strong>Separating Statistical Deviations from Confirmed Failures:</strong> Traffic bursts, rare-message spikes, and isolated <code>ERROR</code> logs do not automatically prove outages—while genuine VM faults can hide inside routine <code>INFO</code> sequences, pointing to event-sequence and lifecycle-state analysis as the natural next step.</li>
+      </ul>
+    </section>
+
+    <!-- 7. REFERENCES AND REPRODUCIBILITY -->
+    <section id="references" class="card">
+      <h2>7. References and Reproducibility</h2>
+
+      <h3>Reproducibility Environment &amp; Artifacts</h3>
+      <p>
+        All figures, summary CSV tables, and evaluation metrics in this report are reproducibly generated from the official Loghub OpenStack archive without redistributing raw logs. Full setup instructions, scripts, and team contribution details are hosted in the <a href="../README.md">Project Hub (README.md)</a>.
+      </p>
+      <ul>
+        <li><strong>Execution Environment:</strong> Python <code>3.12.14</code> &middot; <code>pandas==2.2.3</code> &middot; <code>numpy==2.3.5</code> &middot; <code>matplotlib==3.10.8</code> (pinned in <a href="../requirements.txt"><code>requirements.txt</code></a>).</li>
+        <li><strong>Archive Verification (SHA-256):</strong> <code>87c98c5ed03262e05cdb7a6f3717033df76d88fda0f7d2db23bd9fa4200f1879</code>.</li>
+        <li><strong>Exported Artifacts:</strong>
+          <a href="run_metadata.json"><code>run_metadata.json</code></a>,
+          <a href="dataset_profile.csv"><code>dataset_profile.csv</code></a>,
+          <a href="level_counts.csv"><code>level_counts.csv</code></a>,
+          <a href="component_percent.csv"><code>component_percent.csv</code></a>,
+          <a href="template_counts.csv"><code>template_counts.csv</code></a>,
+          <a href="time_windows.csv"><code>time_windows.csv</code></a>,
+          <a href="vm_evaluation.csv"><code>vm_evaluation.csv</code></a>, and
+          <a href="labelled_vm_examples.csv"><code>labelled_vm_examples.csv</code></a>.
+        </li>
+      </ul>
+
+      <h3>References</h3>
+      <ol>
+        <li>LogPAI, <em>Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics</em>. Available at: <a href="https://github.com/logpai/loghub" target="_blank" rel="noopener">https://github.com/logpai/loghub</a></li>
+        <li>LogPAI, <em>OpenStack System Log Dataset Documentation &amp; Archive</em>. Available at: <a href="https://github.com/logpai/loghub/tree/master/OpenStack" target="_blank" rel="noopener">https://github.com/logpai/loghub/tree/master/OpenStack</a> (Zenodo archive: <a href="https://zenodo.org/records/8196385" target="_blank" rel="noopener">https://zenodo.org/records/8196385</a>)</li>
+        <li>J. Zhu, S. He, P. He, J. Liu, and M. R. Lyu, &ldquo;Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics,&rdquo; in <em>Proc. IEEE International Symposium on Software Reliability Engineering (ISSRE)</em>, 2023.</li>
+        <li>M. Du, F. Li, G. Zheng, and V. Srikumar, &ldquo;DeepLog: Anomaly Detection and Diagnosis from System Logs through Deep Learning,&rdquo; in <em>Proc. ACM SIGSAC Conference on Computer and Communications Security (CCS)</em>, 2017.</li>
+        <li>A. Silberschatz, P. B. Galvin, and G. Gagne, <em>Operating System Concepts</em>, 10th ed., Wiley, 2018.</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <footer>
+    EEB310 Operating Systems Final Project &middot; Group 5 &middot; Yuan Ze University &middot;
+    <a href="../README.md">Back to Project Hub (README.md)</a>
+  </footer>
+
+</body>
+</html>
