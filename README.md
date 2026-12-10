@@ -87,8 +87,7 @@ Tested with **Python 3.12.14** (`pandas==2.2.3`, `numpy==2.3.5`, `matplotlib==3.
 | Student ID | Role & Specific Contributions |
 | :--- | :--- |
 | **1141610** | *(Fill in specific tasks: e.g., Dataset acquisition, log parsing pipeline, baseline profiling)* |
-| **1140324** | *Built a root-level index.html redirect to seamlessly link the GitHub Pages homepage to outputs/report.html while preserving the original folder structure so all seven analytical figures and reports render properly. 
-Resolved syntax rendering defects and reproducibility gaps, and coordinated final wrap-up responsibilities to ensure complete, consistent deliverables.* |
+| **1140324** | *Built a root-level index.html redirect to seamlessly link the GitHub Pages homepage to outputs/report.html while preserving the original folder structure so all seven analytical figures and reports render properly. Resolved syntax rendering defects and reproducibility gaps, and coordinated final wrap-up responsibilities to ensure complete, consistent deliverables.* |
 | **1140347** | *Finalized the 7-section English technical report webpage (`outputs/report.html`) with responsive layout and navigation; added the Section 4.5 event-sequence case study for the 4 labelled anomalous VMs (`labelled_vm_examples.csv`) to explain FN = 4; restructured `README.md` into the GitHub Project Hub and aligned all metrics with the 207,820-record full dataset; created `requirements.txt` with pinned dependency versions; configured live GitHub Pages/artifact links and handled Git merge integration.* |
 | **1140350** | *(Fill in specific tasks: e.g., VM-level evaluation, confusion matrix & run metadata)* |
 | **1140353** | *(Fill in specific tasks: e.g., OS theory interpretation, limitations & draft review)* |
