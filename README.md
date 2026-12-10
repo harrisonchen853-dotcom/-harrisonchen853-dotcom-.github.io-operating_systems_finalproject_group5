@@ -88,7 +88,7 @@ Tested with **Python 3.12.14** (`pandas==2.2.3`, `numpy==2.3.5`, `matplotlib==3.
 | :--- | :--- |
 | **1141610** | *(Fill in specific tasks: e.g., Dataset acquisition, log parsing pipeline, baseline profiling)* |
 | **1140324** | *(Fill in specific tasks: e.g., Temporal activity & burst analysis, visualization scripts)* |
-| **1140347** | *(Fill in specific tasks: e.g., Regex template normalization & rare-message analysis)* |
+| **1140347** | *Finalized the 7-section English technical report webpage (`outputs/report.html`) with responsive layout and navigation; added the Section 4.5 event-sequence case study for the 4 labelled anomalous VMs (`labelled_vm_examples.csv`) to explain FN = 4; restructured `README.md` into the GitHub Project Hub and aligned all metrics with the 207,820-record full dataset; created `requirements.txt` with pinned dependency versions; configured live GitHub Pages/artifact links and handled Git merge integration.* |
 | **1140350** | *(Fill in specific tasks: e.g., VM-level evaluation, confusion matrix & run metadata)* |
 | **1140353** | *(Fill in specific tasks: e.g., OS theory interpretation, limitations & draft review)* |
 | **1140354** | *(Fill in specific tasks: e.g., Final 7-section `report.html` integration, GitHub Hub `README.md`, `requirements.txt`, reproducibility verification)* |
