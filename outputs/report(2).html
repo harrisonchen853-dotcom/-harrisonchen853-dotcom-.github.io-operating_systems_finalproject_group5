@@ -674,6 +674,130 @@
         <strong class="callout-title">Key Finding 2 — Why Precision Is Undefined and Recall Is 0.0</strong>
         When no instances are flagged as anomalous (<code>TP + FP = 0</code>), Precision is mathematically undefined and must not be misrepresented as zero. All four fault-injected VMs were missed by the rarity rule because their logs consisted of <em>common operational templates</em> rather than rare error strings—demonstrating that genuine system faults can manifest through abnormal event ordering or incomplete lifecycles without generating rare messages.
       </div>
+      <h3>4.5 Event-Sequence Case Study: The 4 Labelled Anomalous VMs</h3>
+      <p>
+        To inspect why our rare-template rule missed all four ground-truth anomalous VMs (<code>FN = 4</code>), we examine the anonymized leading 12-event excerpts exported in <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/outputs/labelled_vm_examples.csv"><code>labelled_vm_examples.csv</code></a> for <code>VM688</code>, <code>VM1390</code>, <code>VM1302</code>, and <code>VM189</code> (48 records total). Every single record across all four excerpts has severity <code>INFO</code>, and all four VMs follow the exact same 12-step operational template sequence during VM provisioning.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>VM Alias</th>
+              <th>Excerpt Start</th>
+              <th>Excerpt End</th>
+              <th class="num">Excerpt Events</th>
+              <th class="num">Claim &rarr; Success</th>
+              <th class="num">Creating Image &rarr; VM Started</th>
+              <th class="num">VM Started &rarr; VM Paused</th>
+              <th class="num">Total Span</th>
+              <th>Severity Levels</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>VM688</code></td>
+              <td>2017-05-14 21:07:37.102</td>
+              <td>2017-05-14 21:08:12.757</td>
+              <td class="num">12</td>
+              <td class="num">36 ms</td>
+              <td class="num">34.65 s</td>
+              <td class="num">65 ms</td>
+              <td class="num">35.66 s</td>
+              <td>100% <code>INFO</code></td>
+            </tr>
+            <tr>
+              <td><code>VM1390</code></td>
+              <td>2017-05-14 21:08:40.907</td>
+              <td>2017-05-14 21:09:04.268</td>
+              <td class="num">12</td>
+              <td class="num">43 ms</td>
+              <td class="num">22.44 s</td>
+              <td class="num">79 ms</td>
+              <td class="num">23.36 s</td>
+              <td>100% <code>INFO</code></td>
+            </tr>
+            <tr>
+              <td><code>VM1302</code></td>
+              <td>2017-05-14 21:42:42.319</td>
+              <td>2017-05-14 21:43:27.679</td>
+              <td class="num">12</td>
+              <td class="num">41 ms</td>
+              <td class="num">44.45 s</td>
+              <td class="num">63 ms</td>
+              <td class="num">45.36 s</td>
+              <td>100% <code>INFO</code></td>
+            </tr>
+            <tr>
+              <td><code>VM189</code></td>
+              <td>2017-05-14 21:46:48.622</td>
+              <td>2017-05-14 21:47:14.721</td>
+              <td class="num">12</td>
+              <td class="num">37 ms</td>
+              <td class="num">25.22 s</td>
+              <td class="num">58 ms</td>
+              <td class="num">26.10 s</td>
+              <td>100% <code>INFO</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">Step</th>
+              <th>Level</th>
+              <th>Service Component</th>
+              <th>Shared Generalized Event Template (Identical Across All 4 Labelled VMs)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">1&ndash;7</td>
+              <td><code>INFO</code></td>
+              <td><code>nova.compute.claims</code></td>
+              <td><code>Attempting claim</code> &rarr; memory, disk, and vCPU quota/limit checks (7 routine claim messages)</td>
+            </tr>
+            <tr>
+              <td class="num">8</td>
+              <td><code>INFO</code></td>
+              <td><code>nova.compute.claims</code></td>
+              <td><code>[instance: &lt;UUID&gt;] Claim successful</code></td>
+            </tr>
+            <tr>
+              <td class="num">9</td>
+              <td><code>INFO</code></td>
+              <td><code>nova.virt.libvirt.driver</code></td>
+              <td><code>[instance: &lt;UUID&gt;] Creating image</code></td>
+            </tr>
+            <tr>
+              <td class="num">10</td>
+              <td><code>INFO</code></td>
+              <td><code>nova.compute.manager</code></td>
+              <td><code>[instance: &lt;UUID&gt;] VM Started (Lifecycle Event)</code></td>
+            </tr>
+            <tr>
+              <td class="num">11</td>
+              <td><code>INFO</code></td>
+              <td><code>nova.compute.manager</code></td>
+              <td><code>[instance: &lt;UUID&gt;] VM Paused (Lifecycle Event)</code></td>
+            </tr>
+            <tr>
+              <td class="num">12</td>
+              <td><code>INFO</code></td>
+              <td><code>nova.compute.manager</code></td>
+              <td><code>[instance: &lt;UUID&gt;] During sync_power_state the instance has a pending task (spawning). Skip.</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong class="callout-title">Diagnostic Takeaway from the Event Sequences</strong>
+        All four fault-injected VMs execute a completely normal-looking provisioning sequence using high-frequency <code>INFO</code> templates—from resource claiming (<code>nova.compute.claims</code>) through libvirt image creation to initial <code>VM Started</code> / <code>VM Paused</code> lifecycle transitions and a skipped periodic <code>sync_power_state</code> check during spawning. Because none of these messages are rare or tagged as <code>ERROR</code>/<code>WARNING</code>, per-line severity or rarity heuristics cannot separate these VMs from healthy instances; detecting such faults requires tracking full lifecycle completion, state-transition ordering, or inter-event latency (e.g., 22.44&ndash;44.45 s between <code>Creating image</code> and <code>VM Started</code>).
+      </div>
     </section>
 
     <!-- 5. DISCUSSION -->
@@ -725,17 +849,17 @@
         All figures, summary CSV tables, and evaluation metrics in this report are reproducibly generated from the official Loghub OpenStack archive without redistributing raw logs. Full setup instructions, scripts, and team contribution details are hosted in the <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/README.md">Project Hub (README.md)</a>.
       </p>
       <ul>
-        <li><strong>Execution Environment:</strong> Python <code>3.12.14</code> &middot; <code>pandas==2.2.3</code> &middot; <code>numpy==2.3.5</code> &middot; <code>matplotlib==3.10.8</code> (pinned in <a href="../requirements.txt"><code>requirements.txt</code></a>).</li>
+        <li><strong>Execution Environment:</strong> Python <code>3.12.14</code> &middot; <code>pandas==2.2.3</code> &middot; <code>numpy==2.3.5</code> &middot; <code>matplotlib==3.10.8</code> (pinned in <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/requirements.txt"><code>requirements.txt</code></a>).</li>
         <li><strong>Archive Verification (SHA-256):</strong> <code>87c98c5ed03262e05cdb7a6f3717033df76d88fda0f7d2db23bd9fa4200f1879</code>.</li>
         <li><strong>Exported Artifacts:</strong>
-          <a href="run_metadata.json"><code>run_metadata.json</code></a>,
-          <a href="dataset_profile.csv"><code>dataset_profile.csv</code></a>,
-          <a href="level_counts.csv"><code>level_counts.csv</code></a>,
-          <a href="component_percent.csv"><code>component_percent.csv</code></a>,
-          <a href="template_counts.csv"><code>template_counts.csv</code></a>,
-          <a href="time_windows.csv"><code>time_windows.csv</code></a>,
-          <a href="vm_evaluation.csv"><code>vm_evaluation.csv</code></a>, and
-          <a href="labelled_vm_examples.csv"><code>labelled_vm_examples.csv</code></a>.
+          <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/outputs/run_metadata.json"><code>run_metadata.json</code></a>,
+          <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/outputs/dataset_profile.csv"><code>dataset_profile.csv</code></a>,
+          <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/outputs/level_counts.csv"><code>level_counts.csv</code></a>,
+          <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/outputs/component_percent.csv"><code>component_percent.csv</code></a>,
+          <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/outputs/template_counts.csv"><code>template_counts.csv</code></a>,
+          <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/outputs/time_windows.csv"><code>time_windows.csv</code></a>,
+          <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/outputs/vm_evaluation.csv"><code>vm_evaluation.csv</code></a>, and
+          <a href="https://github.com/harrisonchen853-dotcom/-harrisonchen853-dotcom-.github.io-operating_systems_finalproject_group5/blob/main/outputs/labelled_vm_examples.csv"><code>labelled_vm_examples.csv</code></a>.
         </li>
       </ul>
 
